@@ -57,9 +57,9 @@ export function openClient({ cwd, env }) {
     child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method, params })}\n`);
   }
 
-  async function initialize() {
+  async function initialize(protocolVersion = "2024-11-05") {
     const result = await request("initialize", {
-      protocolVersion: "2024-11-05",
+      protocolVersion,
       capabilities: {},
       clientInfo: { name: "peekaboop-test", version: "0.0.0" },
     });

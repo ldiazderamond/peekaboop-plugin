@@ -52,6 +52,18 @@ for info in archive.infolist():
   assert.match(listing, /app\.css\tbody\{color:#222\}/);
 });
 
+test("zip entry order follows code units", () => {
+  const zip = zipStore([
+    { name: "é.txt", data: Buffer.from("e") },
+    { name: "f.txt", data: Buffer.from("f") },
+    { name: "A.txt", data: Buffer.from("A") },
+  ]);
+  assert.deepEqual(
+    inspectZip(zip).locals.map((entry) => entry.name),
+    ["A.txt", "f.txt", "é.txt"],
+  );
+});
+
 test("unsafe zip paths are rejected before an archive is built", () => {
   assert.throws(
     () => zipStore([{ name: "../secret.txt", data: Buffer.from("no") }]),

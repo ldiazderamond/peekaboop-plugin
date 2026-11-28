@@ -17,6 +17,12 @@ test("the Claude Code plugin, skill, and stdio entry point are installable", () 
   assert.deepEqual(mcp.mcpServers.peekaboop.args, ["${CLAUDE_PLUGIN_ROOT}/bin/peekaboop.js"]);
   assert.equal(pkg.private, true);
   assert.equal(pkg.bin.peekaboop, "./bin/peekaboop.js");
+  assert.equal(pkg.scripts.test, "node --test test/*.test.js");
+  for (const entry of ["bin/", "lib/", "skills/", ".claude-plugin/", ".mcp.json", "README.md", "LICENSE"]) {
+    assert.equal(pkg.files.includes(entry), true, entry);
+  }
+  const readme = fs.readFileSync(repoPath("README.md"), "utf8");
+  assert.match(readme, /v1 does not honour `\.gitignore`/);
   assert.equal(fs.statSync(repoPath("bin", "peekaboop.js")).mode & 0o111, 0o111);
 
   const skill = fs.readFileSync(repoPath("skills", "share-preview", "SKILL.md"), "utf8");

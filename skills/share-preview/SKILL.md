@@ -22,7 +22,7 @@ The tool names are `publish`, `rotate_token`, and `delete_site`.
 - `delete`, or a request to delete the site: call `delete_site`. Do not call `publish`.
 - Anything else: call `publish` with `slug` set to that text. A preferred slug is only a hint for a new site. The server appends a random suffix, so `my-demo` becomes a URL like `https://my-demo-7f3k.peekaboop.page`.
 
-Pass `path` only when the user named a file or directory. Otherwise omit `path` and let `publish` discover the site.
+Pass `path` only when the user named a file or directory inside the project. Do not pass `..`, an absolute path, a drive letter, a dotfile, or a symlink. `.well-known/` is the only dotfile path the tool accepts. v1 does not honour `.gitignore`, so do not rely on it to keep a file out of the upload.
 
 ## After publish
 
@@ -30,7 +30,7 @@ Tell the user the URL, when it expires, and whether the outcome was `created` or
 
 - `created` is a new site. Anonymous sites expire 72 hours after the latest publish, with a 14-day hard cap. Republishing with the saved token keeps the same URL.
 - `replaced` is a new version of the existing site. The URL does not change.
-- The token is stored in `~/.config/peekaboop/tokens.json` (mode 600), or taken from `PEEKABOOP_TOKEN` when that variable is set. It is never written into the project. Do not read the token file. Do not copy the token into `peekaboop.json`, a commit, or `.gitignore`.
+- The token is stored in `~/.config/peekaboop/tokens.json` (or `$XDG_CONFIG_HOME/peekaboop/tokens.json`), or taken from `PEEKABOOP_TOKEN` when that variable is set. It is never written into the project. Do not read the token file. Do not run `peekaboop token` in order to paste the token into the chat. Do not copy the token into `peekaboop.json`, a commit, or `.gitignore`.
 - `peekaboop.json` contains only `{ "slug": "..." }`. It is meant to be committed so teammates publish to the same URL. Do not edit `.gitignore` to hide it. Do not add a token to it.
 
 If the tool returns several publish targets, call `publish` again with `path` set to the one the user wants. If they did not say, ask them. Do not pick one by reading the files, and do not zip a candidate yourself.
@@ -38,7 +38,7 @@ If the tool returns several publish targets, call `publish` again with `path` se
 ## Republish, rotate, delete
 
 - Republish: call `publish` with no new slug. The slug in `peekaboop.json` is sent back to the server and the URL stays the same.
-- Rotate: call `rotate_token`. Show the new token only so the user can update `PEEKABOOP_TOKEN` or give it to a teammate out of band. Repeat that it must not go into the repository. If `PEEKABOOP_TOKEN` is set, it keeps overriding the token file until they update the variable.
+- Rotate: call `rotate_token`. The tool stores the new token and does not return it. Tell the user to print it on their machine with `peekaboop token` if they need to update `PEEKABOOP_TOKEN` or give it to a teammate. Do not run that command yourself. If `PEEKABOOP_TOKEN` is set, it keeps overriding the token file until they update the variable.
 - Delete: call `delete_site`. That removes the remote site and the local slug record when it points at the same site.
 
 ## Errors

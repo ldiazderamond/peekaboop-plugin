@@ -77,12 +77,14 @@ The process speaks newline-delimited JSON-RPC on stdin/stdout and does not write
 
 `publish` chooses the directory in this order:
 
-1. The `path` argument, if you passed one. A file publishes that file. A directory publishes the files inside it.
+1. The `path` argument, if you passed one. It must stay inside the project after both the project root and the target are canonicalized. A symlink anywhere in that path is rejected. A file publishes that file. A directory publishes the files inside it.
 2. The first unique hit among `dist/index.html`, `build/index.html`, and `out/index.html`. If more than one of those exists, the tool lists them and uploads nothing.
 3. `index.html` in the project root.
 4. A single `.html` or `.htm` file anywhere else in the project. Several HTML files are listed so the agent can call `publish` again with `path`.
 
-`node_modules`, `.git`, and dotfiles are skipped. `.well-known/` is the exception, so `/.well-known/security.txt` is included. Symlinks are not followed. `peekaboop.json` is not put in the zip.
+`node_modules`, `.git`, and dotfiles are skipped, including when `path` names them directly. Every path segment is checked, so `path: ".env"` and `path: "src/.env"` are refused. `.well-known/` is the exception, so `.well-known/security.txt` is included. Symlinks are rejected rather than followed when they are the requested path or a parent of it. A symlink found inside a real directory is skipped. `peekaboop.json` is not put in the zip. Drive-letter paths such as `C:/x` and `C:x` are refused.
+
+v1 does not honour `.gitignore`. A gitignored file is still published when it is not a dotfile and does not sit under `node_modules` or `.git`. The plugin does not edit `.gitignore`.
 
 A lone HTML file that is not already named `index.html` is stored in the zip as `index.html`, so the preview root renders it. Sibling assets are not included unless you pass the directory.
 
@@ -98,11 +100,18 @@ A successful publish writes `peekaboop.json` in the project directory:
 }
 ```
 
-That file is only the slug. Commit it so a teammate republishes the same URL. This plugin does not edit `.gitignore`.
+That file is only the slug. Commit it so a teammate republishes the same URL.
 
-The bearer token comes back on the first publish only. It is stored in `~/.config/peekaboop/tokens.json`, keyed by slug, in a directory mode `700` and a file mode `600`. It is never written into the project. If `peekaboop.json` contains any other key, including a token, that key is removed and is not used as a credential.
+The bearer token comes back on the first publish only. It is stored in `$XDG_CONFIG_HOME/peekaboop/tokens.json` when `XDG_CONFIG_HOME` is set, and otherwise in `~/.config/peekaboop/tokens.json`, keyed by slug. The directory is mode `700` and the file is mode `600`. It is never written into the project, and `rotate_token` does not return it. Print the stored token locally with:
 
-`PEEKABOOP_TOKEN`, when set, overrides the token file for republish, rotate, and delete. That is the CI and teammate path. It is not sent on the first publish of a project that has no slug yet. A value left in the environment keeps overriding the file after `rotate_token`; update the variable to the new token.
+```bash
+peekaboop token
+peekaboop token my-demo-7f3k
+```
+
+If `peekaboop.json` contains any other key, including a token, that key is removed and is not used as a credential.
+
+`PEEKABOOP_TOKEN`, when set, overrides the token file for republish, rotate, and delete. That is the CI and teammate path. It is not sent on the first publish of a project that has no slug yet. A value left in the environment keeps overriding the file after `rotate_token`; update the variable to the new token. `peekaboop token` prints the file, not the environment variable.
 
 If `peekaboop.json` has a slug and neither the environment variable nor the token file has a token, the publish is still sent. The Worker answers `401 token_required`. The tool tells the agent to get the token from whoever published first, set `PEEKABOOP_TOKEN`, or delete `peekaboop.json` to publish a new site.
 
@@ -110,8 +119,9 @@ If `peekaboop.json` has a slug and neither the environment variable nor the toke
 
 | Variable | Default | Role |
 | --- | --- | --- |
-| `PEEKABOOP_API` | `https://api.peekaboop.dev` | Origin of the Worker. No trailing `/v1`. `http` is accepted so a local Worker can be used. |
-| `PEEKABOOP_TOKEN` | unset | Bearer token that overrides `~/.config/peekaboop/tokens.json` for an existing slug. |
+| `PEEKABOOP_API` | `https://api.peekaboop.dev` | Origin of the Worker, without `/v1` and without a username or password. `https` is required. `http` is allowed only for `localhost`, `127.0.0.1`, and `::1`. |
+| `PEEKABOOP_TOKEN` | unset | Bearer token that overrides the token file for an existing slug. |
+| `XDG_CONFIG_HOME` | unset | When set, tokens are stored in `$XDG_CONFIG_HOME/peekaboop/tokens.json` instead of `~/.config/peekaboop/tokens.json`. |
 | `CLAUDE_PROJECT_DIR` | process working directory | Project root Claude Code gives the plugin server. `peekaboop.json` is written here when the site lives inside it. |
 
 ## API contract
@@ -144,6 +154,8 @@ A preferred slug always receives a random suffix. Republishing with the token ke
 - On `site_not_found` or `site_expired` from delete, the local slug file and stored token are removed, and the server error is still returned.
 - The public URL is whatever `url` the Worker returns. This client does not build the hostname.
 - Header names are the ones in the fixtures. HTTP treats them as case-insensitive.
+- v1 does not honour `.gitignore`.
+- `PEEKABOOP_API` rejects `http` except for localhost, `127.0.0.1`, and `::1`, and rejects URLs that contain a username or password. Errors do not echo those credentials.
 
 ## Develop
 

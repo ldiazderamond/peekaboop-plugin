@@ -195,7 +195,8 @@ test("rotate stores the new token outside the project", async () => {
       env: { PEEKABOOP_API: server.url },
       home,
     });
-    assert.equal(result.token, rotateResponse.body.token);
+    assert.equal(result.token, undefined);
+    assert.equal(JSON.stringify(result).includes(rotateResponse.body.token), false);
     assert.equal(result.slug, "my-demo-7f3k");
     const request = server.requests[0];
     assert.equal(request.method, rotateRequest.method);
