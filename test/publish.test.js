@@ -52,6 +52,7 @@ test("a new site stores only the returned slug and keeps the token out of the pr
     assert.equal(result.slug, created.body.slug);
     assert.equal(result.expiresAt, created.body.expiresAt);
     assert.equal(result.version, created.body.version);
+    assert.equal(result.notice, created.body.notice);
     assert.equal(result.tokenStored, true);
 
     const request = server.requests[0];
@@ -79,6 +80,24 @@ test("a new site stores only the returned slug and keeps the token out of the pr
   assert.equal(fs.statSync(configDir(home)).mode & 0o777, 0o700);
 });
 
+test("a blank publish notice is omitted", async () => {
+  const dir = tempDir("peekaboop-notice-");
+  const home = tempDir("peekaboop-notice-home-");
+  writeFile(dir, "index.html", "<p>ok</p>");
+  const body = { ...created.body, notice: "   " };
+  const result = await publishSite({
+    projectDir: dir,
+    env: { PEEKABOOP_API: "http://127.0.0.1:9" },
+    home,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify(body),
+    }),
+  });
+  assert.equal("notice" in result, false);
+});
+
 test("a republish sends the stored slug, and PEEKABOOP_TOKEN overrides the file", async () => {
   const dir = tempDir("peekaboop-replace-");
   const home = tempDir("peekaboop-home-");
@@ -104,6 +123,7 @@ test("a republish sends the stored slug, and PEEKABOOP_TOKEN overrides the file"
     assert.equal(result.url, replaced.body.url);
     assert.equal(result.expiresAt, replaced.body.expiresAt);
     assert.equal(result.version, replaced.body.version);
+    assert.equal(result.notice, undefined);
     const request = server.requests[0];
     assert.equal(request.headers["x-peekaboop-slug"], created.body.slug);
     assert.equal(request.headers.authorization, "Bearer ptok_from_env");

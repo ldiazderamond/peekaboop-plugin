@@ -44,6 +44,7 @@ test("the stdio server publishes a sample and reports created versus replaced", 
     assert.match(first.content[0].text, /Created https:\/\/my-demo-7f3k\.peekaboop\.page/);
     assert.match(first.content[0].text, /2026-12-01T23:24:00.000Z/);
     assert.match(first.content[0].text, /"outcome": "created"/);
+    assert.match(first.content[0].text, /Notice: The preferred slug was adjusted/);
     const second = await client.request("tools/call", {
       name: "publish",
       arguments: {},

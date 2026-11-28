@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import { LIMITS, PATHS } from "../lib/constants.js";
 import { ERROR_HELP } from "../lib/errors.js";
-import { contract, manifest } from "./helpers.js";
+import { contract, manifest, repoPath } from "./helpers.js";
 
 const SPEC = {
   invalid_zip: 400,
@@ -63,6 +64,8 @@ test("fixtures pin paths, limits, and the publish response shapes", () => {
   assert.equal(typeof created.body.token, "string");
   assert.equal(typeof created.body.expiresAt, "string");
   assert.equal(created.body.version, 1);
+  assert.equal(typeof created.body.notice, "string");
+  assert.equal("notice" in replaced.body, false);
 
   assert.equal(replaced.status, 200);
   assert.equal(replaced.body.url, created.body.url);
@@ -81,4 +84,21 @@ test("fixtures pin paths, limits, and the publish response shapes", () => {
   assert.equal(PATHS.site("my-demo-7f3k"), "/v1/sites/my-demo-7f3k");
   assert.equal(removeResponse.status, 204);
   assert.equal(removeResponse.body, null);
+});
+
+test("410 site_expired is the 14-day limit, and the 72-hour window stays revivable", () => {
+  assert.equal(
+    ERROR_HELP.site_expired,
+    "The preview hit its 14-day limit. Delete peekaboop.json and publish again to get a new URL.",
+  );
+  assert.doesNotMatch(ERROR_HELP.site_expired, /72/);
+  const docs = [
+    fs.readFileSync(repoPath("README.md"), "utf8"),
+    fs.readFileSync(repoPath("skills", "share-preview", "SKILL.md"), "utf8"),
+    fs.readFileSync(repoPath("contract", "manifest.json"), "utf8"),
+  ].join("\n");
+  assert.match(docs, /reviv/i);
+  assert.match(docs, /72/);
+  assert.doesNotMatch(docs, /72-hour idle expiry or its 14-day/);
+  assert.doesNotMatch(docs, /passed its hard expiry/);
 });

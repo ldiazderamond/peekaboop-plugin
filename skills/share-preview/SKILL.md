@@ -26,9 +26,9 @@ Pass `path` only when the user named a file or directory inside the project. Do 
 
 ## After publish
 
-Tell the user the URL, when it expires, and whether the outcome was `created` or `replaced`.
+Tell the user the URL, when it expires, and whether the outcome was `created` or `replaced`. If the tool output includes a notice, show that notice too.
 
-- `created` is a new site. Anonymous sites expire 72 hours after the latest publish, with a 14-day hard cap. Republishing with the saved token keeps the same URL.
+- `created` is a new site. The preview goes idle 72 hours after the latest publish. Republishing with the saved token before the 14-day limit revives that same URL. It is not gone at 72 hours.
 - `replaced` is a new version of the existing site. The URL does not change.
 - The token is stored in `~/.config/peekaboop/tokens.json` (or `$XDG_CONFIG_HOME/peekaboop/tokens.json`), or taken from `PEEKABOOP_TOKEN` when that variable is set. It is never written into the project. Do not read the token file. Do not run `peekaboop token` in order to paste the token into the chat. Do not copy the token into `peekaboop.json`, a commit, or `.gitignore`.
 - `peekaboop.json` contains only `{ "slug": "..." }`. It is meant to be committed so teammates publish to the same URL. Do not edit `.gitignore` to hide it. Do not add a token to it.
@@ -47,7 +47,7 @@ Relay the tool error. Do not work around it by uploading the files another way.
 
 - `token_required`: no token is available for the slug in `peekaboop.json`. Get the token from whoever published first, set `PEEKABOOP_TOKEN`, or delete `peekaboop.json` to publish a new site. Do not invent a token. Do not read one out of `peekaboop.json` if a previous version of the file had one; the server ignores that and the tool removes it.
 - `invalid_token`: the token was rejected. Get the current token from whoever published first, set `PEEKABOOP_TOKEN`, or delete `peekaboop.json` to publish a new site.
-- `site_expired`: the anonymous site passed its 72-hour idle expiry or its 14-day hard cap. Delete `peekaboop.json` by calling `delete_site`, then `publish` again to create a new site.
+- `site_expired`: the preview hit its 14-day limit. This is the only expiry that returns 410. Delete `peekaboop.json` by calling `delete_site`, then `publish` again to get a new URL. A site that only passed the 72-hour idle window is still revivable: call `publish` again with the saved token and keep the same URL.
 - `too_large` / `too_many_files`: the site is over the limit (500 files, 25 MB zipped, 50 MB unpacked). Ask the user what to remove, then call `publish` again. Do not trim the files yourself by zipping a subset outside the tool.
 - `rate_limited`: wait briefly and call the same tool once more.
 - `ambiguous_target`: this is not a failed upload. Call `publish` again with `path`.

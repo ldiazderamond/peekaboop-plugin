@@ -4,7 +4,7 @@
   "body": {
     "error": {
       "code": "site_expired",
-      "message": "The site passed its hard expiry and was removed."
+      "message": "The preview hit its 14-day limit and was removed."
     }
   }
 }

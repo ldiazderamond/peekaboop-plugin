@@ -128,7 +128,7 @@ If `peekaboop.json` has a slug and neither the environment variable nor the toke
 
 The Worker implements the fixtures in [`contract/`](contract/manifest.json). Summary:
 
-- `POST /v1/publish` with `Content-Type: application/zip`. Optional `X-Peekaboop-Slug` and `Authorization: Bearer <token>`. Response `{ url, slug, token?, expiresAt, version }`. `token` is present on the first publish only.
+- `POST /v1/publish` with `Content-Type: application/zip`. Optional `X-Peekaboop-Slug` and `Authorization: Bearer <token>`. Response `{ url, slug, token?, expiresAt, version, notice? }`. `token` is present on the first publish only. `notice`, when present, is shown to the user.
 - `POST /v1/rotate` with the bearer token and `X-Peekaboop-Slug`. Response `{ token }`.
 - `DELETE /v1/sites/:slug` with the bearer token. Success is `204` with an empty body. This client treats any `2xx` as success.
 - Errors are `{ "error": { "code", "message" } }` with these statuses:
@@ -143,7 +143,7 @@ The Worker implements the fixtures in [`contract/`](contract/manifest.json). Sum
 | 413 | `too_large`, `too_many_files` |
 | 429 | `rate_limited` |
 
-A preferred slug always receives a random suffix. Republishing with the token keeps the same URL. Anonymous sites expire 72 hours after the latest publish, with a 14-day hard cap. The client shows the `expiresAt` the server returns and does not compute the deadline itself.
+A preferred slug always receives a random suffix. Republishing with the token keeps the same URL. The preview goes idle 72 hours after the latest publish, and a republish before the 14-day limit revives that same URL. Only the 14-day hard cap returns `410 site_expired`. Then delete `peekaboop.json` and publish again for a new URL. The client shows the `expiresAt` the server returns and does not compute the deadline itself.
 
 ## Assumptions
 
