@@ -1,0 +1,23 @@
+{
+  "name": "peekaboop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local stdio MCP server that publishes a static prototype to a Peekaboop URL.",
+  "type": "module",
+  "bin": {
+    "peekaboop": "./bin/peekaboop.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bin/peekaboop.js",
+    "test": "node --test --test-reporter=spec test/**/*.test.js",
+    "demo": "node scripts/demo.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ldiazderamond/peekaboop-plugin.git"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,7 @@
+{
+  "method": "DELETE",
+  "path": "/v1/sites/:slug",
+  "headers": {
+    "authorization": "Bearer <token>"
+  }
+}

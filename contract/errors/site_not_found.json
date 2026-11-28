@@ -1,0 +1,10 @@
+{
+  "status": 404,
+  "appliesTo": ["publish", "rotate", "delete"],
+  "body": {
+    "error": {
+      "code": "site_not_found",
+      "message": "No site is stored for that slug."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "path": "/v1/publish",
+  "headers": {
+    "content-type": "application/zip"
+  },
+  "optionalHeaders": {
+    "x-peekaboop-slug": "Preferred slug for a new site, or the public slug already stored in peekaboop.json when republishing.",
+    "authorization": "Bearer <token>. Sent only when republishing a site that already has a slug."
+  },
+  "body": "Raw application/zip bytes. Every entry is STORE (compression method 0). The Worker does not inflate."
+}

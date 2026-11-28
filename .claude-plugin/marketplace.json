@@ -1,0 +1,23 @@
+{
+  "name": "peekaboop",
+  "description": "Publish a local static prototype to a live Peekaboop URL.",
+  "owner": {
+    "name": "ldiazderamond",
+    "url": "https://github.com/ldiazderamond"
+  },
+  "plugins": [
+    {
+      "name": "peekaboop",
+      "source": "./",
+      "description": "Publish a local static prototype and get a live Peekaboop URL with /share-preview.",
+      "author": {
+        "name": "ldiazderamond",
+        "url": "https://github.com/ldiazderamond"
+      },
+      "homepage": "https://github.com/ldiazderamond/peekaboop-plugin",
+      "repository": "https://github.com/ldiazderamond/peekaboop-plugin",
+      "license": "MIT",
+      "keywords": ["preview", "static-site", "mcp", "peekaboop"]
+    }
+  ]
+}

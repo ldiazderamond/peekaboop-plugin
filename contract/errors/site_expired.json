@@ -1,0 +1,10 @@
+{
+  "status": 410,
+  "appliesTo": ["publish", "rotate", "delete"],
+  "body": {
+    "error": {
+      "code": "site_expired",
+      "message": "The site passed its hard expiry and was removed."
+    }
+  }
+}
