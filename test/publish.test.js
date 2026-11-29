@@ -142,10 +142,8 @@ test("a slug without a token surfaces token_required and ignores a token left in
   const home = tempDir("peekaboop-home-");
   site(dir);
   const fixture = contract("errors/token_required.json");
-  fs.writeFileSync(
-    path.join(dir, "peekaboop.json"),
-    `${JSON.stringify({ slug: "my-demo-7f3k", token: "ptok_in_project" })}\n`,
-  );
+  const original = `${JSON.stringify({ slug: "my-demo-7f3k", token: "ptok_in_project" })}\n`;
+  fs.writeFileSync(path.join(dir, "peekaboop.json"), original);
   await withServer(fixture, async (server) => {
     await assert.rejects(
       () => publishSite({
@@ -163,11 +161,34 @@ test("a slug without a token surfaces token_required and ignores a token left in
     assert.equal(server.requests[0].headers.authorization, undefined);
     assert.equal(server.requests[0].headers["x-peekaboop-slug"], "my-demo-7f3k");
   });
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "peekaboop.json"), "utf8")), {
-    slug: "my-demo-7f3k",
-  });
-  assert.equal(treeHas(dir, "ptok_in_project"), false);
+  assert.equal(fs.readFileSync(path.join(dir, "peekaboop.json"), "utf8"), original);
   assert.equal(fs.existsSync(tokenFile(home)), false);
+});
+
+test("token_required does not rewrite peekaboop.json or the token file", async () => {
+  const dir = tempDir("peekaboop-token-required-stable-");
+  const home = tempDir("peekaboop-token-required-home-");
+  site(dir);
+  const projectFile = path.join(dir, "peekaboop.json");
+  const originalProject = '{"slug":"my-demo-7f3k","note":"keep me"}\n';
+  fs.writeFileSync(projectFile, originalProject);
+  fs.mkdirSync(configDir(home), { recursive: true });
+  const originalTokens = '{"other-slug":"ptok_other"}\n';
+  fs.writeFileSync(tokenFile(home), originalTokens, { mode: 0o600 });
+  const fixture = contract("errors/token_required.json");
+  await withServer(fixture, async (server) => {
+    await assert.rejects(
+      () => publishSite({
+        projectDir: dir,
+        env: { PEEKABOOP_API: server.url },
+        home,
+      }),
+      (err) => err.code === "token_required",
+    );
+    assert.equal(server.requests.length, 1);
+  });
+  assert.equal(fs.readFileSync(projectFile, "utf8"), originalProject);
+  assert.equal(fs.readFileSync(tokenFile(home), "utf8"), originalTokens);
 });
 
 for (const rel of index.errors) {

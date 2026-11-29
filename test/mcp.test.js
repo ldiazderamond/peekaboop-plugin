@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { contract, listen, manifest, tempDir, writeFile } from "./helpers.js";
+import { contract, listen, manifest, repoPath, tempDir, writeFile } from "./helpers.js";
 import { openClient } from "./mcp-client.js";
 
 test("the stdio server publishes a sample and reports created versus replaced", async () => {
@@ -44,7 +45,7 @@ test("the stdio server publishes a sample and reports created versus replaced", 
     assert.match(first.content[0].text, /Created https:\/\/my-demo-7f3k\.peekaboop\.page/);
     assert.match(first.content[0].text, /2026-12-01T23:24:00.000Z/);
     assert.match(first.content[0].text, /"outcome": "created"/);
-    assert.match(first.content[0].text, /Notice: The preferred slug was adjusted/);
+    assert.match(first.content[0].text, new RegExp(`Notice: ${created.body.notice.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
     const second = await client.request("tools/call", {
       name: "publish",
       arguments: {},
@@ -55,8 +56,47 @@ test("the stdio server publishes a sample and reports created versus replaced", 
       fs.readFileSync(path.join(dir, "peekaboop.json"), "utf8").includes("ptok_created_example"),
       false,
     );
+    assert.doesNotMatch(second.content[0].text, /^Notice:/m);
   } finally {
     await client.close();
+    await server.close();
+  }
+});
+
+test("peekaboop publish prints a server notice on stdout", async () => {
+  const created = contract(manifest().publish.responses.created);
+  const dir = tempDir("peekaboop-cli-notice-");
+  const home = tempDir("peekaboop-cli-notice-home-");
+  writeFile(dir, "index.html", "<h1>cli</h1>");
+  const server = await listen(async () => created);
+  try {
+    const printed = await new Promise((resolve) => {
+      const child = spawn(process.execPath, [repoPath("bin", "peekaboop.js"), "publish", "--slug", "my-demo"], {
+        cwd: dir,
+        env: {
+          ...process.env,
+          HOME: home,
+          XDG_CONFIG_HOME: "",
+          PEEKABOOP_API: server.url,
+          CLAUDE_PROJECT_DIR: dir,
+        },
+      });
+      const stdout = [];
+      const stderr = [];
+      child.stdout.on("data", (chunk) => stdout.push(chunk));
+      child.stderr.on("data", (chunk) => stderr.push(chunk));
+      child.on("close", (status) => {
+        resolve({
+          status,
+          stdout: Buffer.concat(stdout).toString(),
+          stderr: Buffer.concat(stderr).toString(),
+        });
+      });
+    });
+    assert.equal(printed.status, 0, printed.stderr);
+    assert.match(printed.stdout, new RegExp(`Notice: ${created.body.notice.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+    assert.equal(printed.stderr.includes(created.body.notice), false);
+  } finally {
     await server.close();
   }
 });

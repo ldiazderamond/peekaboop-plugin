@@ -45,7 +45,7 @@ If the tool returns several publish targets, call `publish` again with `path` se
 
 Relay the tool error. Do not work around it by uploading the files another way.
 
-- `token_required`: no token is available for the slug in `peekaboop.json`. Get the token from whoever published first, set `PEEKABOOP_TOKEN`, or delete `peekaboop.json` to publish a new site. Do not invent a token. Do not read one out of `peekaboop.json` if a previous version of the file had one; the server ignores that and the tool removes it.
+- `token_required`: no token is available for the slug in `peekaboop.json`. Get the token from whoever published first, set `PEEKABOOP_TOKEN`, or delete `peekaboop.json` to publish a new site. Do not invent a token. A token left inside `peekaboop.json` is ignored. A failed publish leaves that file and the token file unchanged.
 - `invalid_token`: the token was rejected. Get the current token from whoever published first, set `PEEKABOOP_TOKEN`, or delete `peekaboop.json` to publish a new site.
 - `site_expired`: the preview hit its 14-day limit. This is the only expiry that returns 410. Delete `peekaboop.json` by calling `delete_site`, then `publish` again to get a new URL. A site that only passed the 72-hour idle window is still revivable: call `publish` again with the saved token and keep the same URL.
 - `too_large` / `too_many_files`: the site is over the limit (500 files, 25 MB zipped, 50 MB unpacked). Ask the user what to remove, then call `publish` again. Do not trim the files yourself by zipping a subset outside the tool.
