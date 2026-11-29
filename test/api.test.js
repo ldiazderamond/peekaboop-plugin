@@ -7,6 +7,15 @@ test("PEEKABOOP_API allows http only on loopback and never echoes credentials", 
   assert.equal(apiBaseFrom({ PEEKABOOP_API: "http://127.0.0.1:9" }), "http://127.0.0.1:9");
   assert.equal(apiBaseFrom({ PEEKABOOP_API: "http://localhost:9/" }), "http://localhost:9");
   assert.equal(apiBaseFrom({ PEEKABOOP_API: "http://[::1]:9" }), "http://[::1]:9");
+  assert.equal(apiBaseFrom({ PEEKABOOP_API: "HTTP://LOCALHOST" }), "http://localhost");
+  assert.throws(
+    () => apiBaseFrom({ PEEKABOOP_API: "http://localhost.evil.com" }),
+    (err) => err.code === "config" && !err.message.includes("localhost.evil.com"),
+  );
+  assert.throws(
+    () => apiBaseFrom({ PEEKABOOP_API: "http://127.0.0.1.nip.io" }),
+    (err) => err.code === "config" && !err.message.includes("nip.io"),
+  );
 
   assert.throws(
     () => apiBaseFrom({ PEEKABOOP_API: "http://example.com" }),
