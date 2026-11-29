@@ -1,0 +1,10 @@
+{
+  "status": 413,
+  "appliesTo": ["publish"],
+  "body": {
+    "error": {
+      "code": "too_large",
+      "message": "The archive exceeds the size limit."
+    }
+  }
+}

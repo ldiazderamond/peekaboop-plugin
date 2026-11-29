@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "appliesTo": ["publish"],
+  "body": {
+    "error": {
+      "code": "unsafe_path",
+      "message": "Zip entry ../secret.txt escapes the site root."
+    }
+  }
+}

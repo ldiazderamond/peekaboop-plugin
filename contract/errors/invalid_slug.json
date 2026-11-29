@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "appliesTo": ["publish", "rotate"],
+  "body": {
+    "error": {
+      "code": "invalid_slug",
+      "message": "Slug must use lowercase letters, numbers, and hyphens."
+    }
+  }
+}

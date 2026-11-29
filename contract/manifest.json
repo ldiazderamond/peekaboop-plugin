@@ -1,0 +1,48 @@
+{
+  "description": "Pinned HTTP contract between the peekaboop plugin and the Peekaboop Worker. Status codes, error code strings, paths, and byte limits below are normative. The Worker should accept exactly these requests and return these shapes.",
+  "apiBaseDefault": "https://api.peekaboop.dev",
+  "limits": {
+    "maxFiles": 500,
+    "maxZipBytes": 26214400,
+    "maxUnpackedBytes": 52428800,
+    "zipCompressionMethod": 0,
+    "note": "25 MB and 50 MB are mebibytes: 25 * 1024 * 1024 = 26214400 zip bytes, and 50 * 1024 * 1024 = 52428800 unpacked bytes. Zip entries use STORE (compression method 0) with CRC-32 and sizes in the local file header. The Worker does not inflate."
+  },
+  "expiry": {
+    "anonymousIdle": "72h after the latest publish. Republishing with the token revives the same URL. This is not HTTP 410.",
+    "anonymousHardCap": "14d. Only this returns 410 site_expired. Delete peekaboop.json and publish again for a new URL.",
+    "republishWithToken": "keeps the same URL and revives a site that is inside the 14-day hard cap"
+  },
+  "slug": {
+    "note": "A preferred slug is a hint. The server assigns the public slug by appending a random suffix, for example my-demo becomes my-demo-7f3k. A republish sends the stored public slug back in X-Peekaboop-Slug."
+  },
+  "publish": {
+    "request": "publish/request.json",
+    "responses": {
+      "created": "publish/responses/created.json",
+      "replaced": "publish/responses/replaced.json"
+    }
+  },
+  "rotate": {
+    "request": "rotate/request.json",
+    "response": "rotate/response.json"
+  },
+  "delete": {
+    "request": "delete/request.json",
+    "response": "delete/response.json",
+    "successNote": "DELETE success is HTTP 204 with an empty body. The client also treats any other 2xx as success."
+  },
+  "errors": [
+    "errors/invalid_zip.json",
+    "errors/compressed_entry.json",
+    "errors/unsafe_path.json",
+    "errors/invalid_slug.json",
+    "errors/token_required.json",
+    "errors/invalid_token.json",
+    "errors/site_not_found.json",
+    "errors/site_expired.json",
+    "errors/too_large.json",
+    "errors/too_many_files.json",
+    "errors/rate_limited.json"
+  ]
+}

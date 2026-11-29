@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "appliesTo": ["publish"],
+  "body": {
+    "error": {
+      "code": "compressed_entry",
+      "message": "Zip entry index.html uses compression method 8."
+    }
+  }
+}

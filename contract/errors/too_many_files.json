@@ -1,0 +1,10 @@
+{
+  "status": 413,
+  "appliesTo": ["publish"],
+  "body": {
+    "error": {
+      "code": "too_many_files",
+      "message": "The archive contains too many files."
+    }
+  }
+}

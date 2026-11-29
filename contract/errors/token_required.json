@@ -1,0 +1,10 @@
+{
+  "status": 401,
+  "appliesTo": ["publish", "rotate", "delete"],
+  "body": {
+    "error": {
+      "code": "token_required",
+      "message": "A bearer token is required to update this site."
+    }
+  }
+}

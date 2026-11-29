@@ -1,0 +1,10 @@
+{
+  "status": 403,
+  "appliesTo": ["publish", "rotate", "delete"],
+  "body": {
+    "error": {
+      "code": "invalid_token",
+      "message": "The bearer token does not match this site."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "body": {
+    "url": "https://my-demo-7f3k.peekaboop.page",
+    "slug": "my-demo-7f3k",
+    "token": "ptok_created_example",
+    "expiresAt": "2026-12-01T23:24:00.000Z",
+    "version": 1,
+    "notice": "The preferred slug was adjusted. The public slug is my-demo-7f3k."
+  }
+}
