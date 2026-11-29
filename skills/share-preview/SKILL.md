@@ -26,7 +26,7 @@ Pass `path` only when the user named a file or directory inside the project. Do 
 
 ## After publish
 
-Tell the user the URL, when it expires, and whether the outcome was `created` or `replaced`. If the tool output includes a notice, show that notice too.
+Tell the user the URL, the Panel line when the tool prints one, when it expires, and whether the outcome was `created` or `replaced`. The panel opens the same preview in a device frame on a wider screen. A phone opens the plain URL. If the tool output includes a notice, show that notice too.
 
 - `created` is a new site. The preview goes idle 72 hours after the latest publish. Republishing with the saved token before the 14-day limit revives that same URL. It is not gone at 72 hours.
 - `replaced` is a new version of the existing site. The URL does not change.

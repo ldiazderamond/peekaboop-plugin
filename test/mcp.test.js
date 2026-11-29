@@ -43,6 +43,7 @@ test("the stdio server publishes a sample and reports created versus replaced", 
     });
     assert.equal(first.isError, false);
     assert.match(first.content[0].text, /Created https:\/\/my-demo-7f3k\.peekaboop\.page/);
+    assert.match(first.content[0].text, /Panel: https:\/\/my-demo-7f3k--panel\.peekaboop\.page/);
     assert.match(first.content[0].text, /2026-12-01T23:24:00.000Z/);
     assert.match(first.content[0].text, /"outcome": "created"/);
     assert.match(first.content[0].text, new RegExp(`Notice: ${created.body.notice.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
@@ -51,6 +52,7 @@ test("the stdio server publishes a sample and reports created versus replaced", 
       arguments: {},
     });
     assert.match(second.content[0].text, /Replaced https:\/\/my-demo-7f3k\.peekaboop\.page/);
+    assert.match(second.content[0].text, /Panel: https:\/\/my-demo-7f3k--panel\.peekaboop\.page/);
     assert.match(second.content[0].text, /"outcome": "replaced"/);
     assert.equal(
       fs.readFileSync(path.join(dir, "peekaboop.json"), "utf8").includes("ptok_created_example"),

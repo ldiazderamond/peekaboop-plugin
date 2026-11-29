@@ -152,7 +152,7 @@ A preferred slug always receives a random suffix. Republishing with the token ke
 - `version` is returned to the agent when the server sends it. It is not stored in `peekaboop.json`.
 - `PEEKABOOP_TOKEN` overrides the stored token only for a site that already has a slug. A first publish does not send it.
 - On `site_not_found` or `site_expired` from delete, the local slug file and stored token are removed, and the server error is still returned.
-- The public URL is whatever `url` the Worker returns. This client does not build the hostname.
+- The public URL is whatever `url` the Worker returns. This client does not choose the hostname. The Panel line inserts `--panel` into that host.
 - Header names are the ones in the fixtures. HTTP treats them as case-insensitive.
 - v1 does not honour `.gitignore`.
 - `PEEKABOOP_API` rejects `http` except for localhost, `127.0.0.1`, and `::1`, and rejects URLs that contain a username or password. Errors do not echo those credentials.
