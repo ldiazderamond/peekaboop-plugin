@@ -80,6 +80,13 @@ test("fixtures pin paths, limits, and the publish response shapes", () => {
   assert.equal(typeof replaced.body.endsAt, "string");
   assert.equal(typeof replaced.body.kept, "boolean");
   assert.equal(replaced.body.version, 2);
+  assert.equal(replaced.body.kept, false);
+  const republishKept = contract(index.publish.responses.republishKept);
+  assert.equal(republishKept.status, 200);
+  assert.equal(republishKept.body.kept, true);
+  assert.equal(republishKept.body.version, 2);
+  assert.equal(typeof republishKept.body.endsAt, "string");
+  assert.equal("token" in republishKept.body, false);
 
   assert.equal(rotate.method, "POST");
   assert.equal(rotate.path, PATHS.rotate);

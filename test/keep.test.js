@@ -10,7 +10,7 @@ const NOT_KEPT =
 const KEEP_ROUTE_MISSING =
   "This Peekaboop service can't keep links up yet. Your link and its local record are unchanged. Try again after the service is updated.";
 const ALREADY_ENDED = "This link had already ended. Removed the local record.";
-import { formatKeepResult, panelUrl } from "../lib/format-publish.js";
+import { formatKeepResult, formatPublishResult, panelUrl } from "../lib/format-publish.js";
 import { configDir, readTokens, tokenFile } from "../lib/tokens.js";
 import { contract, listen, manifest, tempDir, writeFile } from "./helpers.js";
 import { openClient } from "./mcp-client.js";
@@ -105,6 +105,57 @@ test("a replaced publish that was kept names the service endsAt and not 72 hours
     const notes = result.notes.join("\n");
     assert.match(notes, new RegExp(`The link stays open until ${escapeRegExp(kept.body.endsAt)}`));
     assert.doesNotMatch(notes, /72 hours/);
+  });
+});
+
+test("[guard] a plain republish shows the captured endsAt and kept false", async () => {
+  const fixture = contract("publish/responses/replaced.json");
+  assert.equal(fixture.body.kept, false);
+  assert.equal(fixture.body.version, 2);
+  const dir = tempDir("peekaboop-plain-republish-");
+  const home = tempDir("peekaboop-plain-republish-home-");
+  seed(dir, home, fixture.body.slug);
+  await listenAnd(fixture.body, fixture.status, async (server) => {
+    const result = await publishSite({
+      projectDir: dir,
+      env: { PEEKABOOP_API: server.url },
+      home,
+    });
+    assert.equal(server.requests[0].headers["x-peekaboop-keep"], undefined);
+    assert.equal(result.outcome, "replaced");
+    assert.equal(result.endsAt, fixture.body.endsAt);
+    assert.equal(result.kept, false);
+    const text = formatPublishResult(result);
+    assert.match(text, new RegExp(`Open until: ${escapeRegExp(fixture.body.expiresAt)}`));
+    assert.match(text, new RegExp(`Ends for good: ${escapeRegExp(fixture.body.endsAt)}`));
+    assert.match(text, /"kept": false/);
+  });
+});
+
+test("[guard] a kept republish shows the captured endsAt and kept true", async () => {
+  const fixture = contract(manifest().publish.responses.republishKept);
+  assert.equal(fixture.body.kept, true);
+  assert.equal(fixture.body.version, 2);
+  assert.equal(typeof fixture.body.endsAt, "string");
+  const dir = tempDir("peekaboop-kept-republish-");
+  const home = tempDir("peekaboop-kept-republish-home-");
+  seed(dir, home, fixture.body.slug);
+  await listenAnd(fixture.body, fixture.status, async (server) => {
+    const result = await publishSite({
+      projectDir: dir,
+      keep: true,
+      env: { PEEKABOOP_API: server.url },
+      home,
+    });
+    assert.equal(server.requests[0].headers["x-peekaboop-keep"], "1");
+    assert.equal(result.outcome, "replaced");
+    assert.equal(result.endsAt, fixture.body.endsAt);
+    assert.equal(result.kept, true);
+    const text = formatPublishResult(result);
+    assert.match(text, new RegExp(`Open until: ${escapeRegExp(fixture.body.expiresAt)}`));
+    assert.match(text, new RegExp(`Ends for good: ${escapeRegExp(fixture.body.endsAt)}`));
+    assert.match(text, new RegExp(`The link stays open until ${escapeRegExp(fixture.body.endsAt)}`));
+    assert.match(text, /"kept": true/);
   });
 });
 

@@ -1,0 +1,26 @@
+{
+  "capturedFrom": "wrangler dev",
+  "note": "Captured from wrangler dev at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee. Republish of a kept link.",
+  "request": {
+    "method": "POST",
+    "path": "/v1/publish"
+  },
+  "status": 200,
+  "headers": {
+    "cache-control": "no-store, no-transform",
+    "content-encoding": "gzip",
+    "content-security-policy": "form-action 'self'",
+    "content-type": "application/json; charset=utf-8",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex"
+  },
+  "body": {
+    "url": "https://kept-again-jr68.peekaboop.page",
+    "slug": "kept-again-jr68",
+    "expiresAt": "2026-12-16T12:01:47.032Z",
+    "endsAt": "2026-12-16T12:01:47.032Z",
+    "kept": true,
+    "version": 2
+  }
+}

@@ -21,6 +21,7 @@
     "responses": {
       "created": "publish/responses/created.json",
       "replaced": "publish/responses/replaced.json",
+      "republishKept": "publish/responses/republish-kept-200.json",
       "kept": "publish/responses/kept.json"
     }
   },
