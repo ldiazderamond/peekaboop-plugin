@@ -9,9 +9,9 @@
     "note": "25 MB and 50 MB are mebibytes: 25 * 1024 * 1024 = 26214400 zip bytes, and 50 * 1024 * 1024 = 52428800 unpacked bytes. Zip entries use STORE (compression method 0) with CRC-32 and sizes in the local file header. The Worker does not inflate."
   },
   "expiry": {
-    "anonymousIdle": "72h after the latest publish. Republishing with the token revives the same URL. This is not HTTP 410.",
-    "anonymousHardCap": "14d. Only this returns 410 site_expired. Delete peekaboop.json and publish again for a new URL.",
-    "republishWithToken": "keeps the same URL and revives a site that is inside the 14-day hard cap"
+    "anonymousIdle": "72h after the latest publish. keep or a republish with the token revives the same URL. This quiet window is not the ended link.",
+    "anonymousHardCap": "14 days after the last keep or publish, and never later than 90 days after the first publish. Only that end returns 410 site_expired. Delete peekaboop.json and publish again for a new URL.",
+    "republishWithToken": "keeps the same URL and revives a site that has not ended"
   },
   "slug": {
     "note": "A preferred slug is a hint. The server assigns the public slug by appending a random suffix, for example my-demo becomes my-demo-7f3k. A republish sends the stored public slug back in X-Peekaboop-Slug."
@@ -43,6 +43,8 @@
     "errors/site_expired.json",
     "errors/too_large.json",
     "errors/too_many_files.json",
+    "errors/too_many_kept.json",
+    "errors/unavailable.json",
     "errors/rate_limited.json"
   ]
 }

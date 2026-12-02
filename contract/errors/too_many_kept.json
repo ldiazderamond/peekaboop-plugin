@@ -1,0 +1,10 @@
+{
+  "status": 409,
+  "appliesTo": ["publish", "keep"],
+  "body": {
+    "error": {
+      "code": "too_many_kept",
+      "message": "This address already has 5 links kept up. Delete one, then keep another."
+    }
+  }
+}

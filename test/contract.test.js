@@ -16,6 +16,8 @@ const SPEC = {
   site_expired: 410,
   too_large: 413,
   too_many_files: 413,
+  too_many_kept: 409,
+  unavailable: 503,
   rate_limited: 429,
 };
 
@@ -89,7 +91,7 @@ test("fixtures pin paths, limits, and the publish response shapes", () => {
 test("410 site_expired is the 14-day limit, and the 72-hour window stays revivable", () => {
   assert.equal(
     ERROR_HELP.site_expired,
-    "The preview hit its 14-day limit. Delete peekaboop.json and publish again to get a new URL.",
+    "This link has ended and cannot come back. Delete peekaboop.json and publish again for a new URL.",
   );
   assert.doesNotMatch(ERROR_HELP.site_expired, /72/);
   const docs = [

@@ -46,7 +46,7 @@ Add this to `~/.cursor/mcp.json` (or the project `.cursor/mcp.json`):
 }
 ```
 
-Cursor does not load Claude Code skills on its own. The `publish`, `rotate_token`, and `delete_site` tool descriptions tell the agent to call the MCP server instead of zipping the site itself. You can also copy `skills/share-preview` into the project's Cursor skills directory if you want the `/share-preview` instructions loaded as a skill.
+Cursor does not load Claude Code skills on its own. The `publish`, `keep_site`, `rotate_token`, and `delete_site` tool descriptions tell the agent to call the MCP server instead of zipping the site itself. You can also copy `skills/share-preview` into the project's Cursor skills directory if you want the `/share-preview` instructions loaded as a skill.
 
 ## Other stdio MCP clients
 
@@ -69,7 +69,8 @@ The process speaks newline-delimited JSON-RPC on stdin/stdout and does not write
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `publish` | optional `path`, optional `slug` | Discover or take the given file/directory, zip it, upload it, and return the URL, expiry, and whether the site was created or replaced. |
+| `publish` | optional `path`, optional `slug`, optional `keep` | Discover or take the given file/directory, zip it, upload it, and return the URL, when it goes quiet, when it ends for good, and whether the site was created or replaced. `keep` holds a new or replaced link open for 14 days instead of 72 hours. |
+| `keep_site` | optional `path`, optional `slug` | Hold an existing link open for 14 days from now without uploading again. Also brings a quiet link back. |
 | `rotate_token` | optional `path`, optional `slug` | Ask the Worker for a new bearer token and store it outside the project. |
 | `delete_site` | optional `path`, optional `slug` | Delete the remote site and the local slug record. |
 
@@ -128,7 +129,8 @@ If `peekaboop.json` has a slug and neither the environment variable nor the toke
 
 The Worker implements the fixtures in [`contract/`](contract/manifest.json). Summary:
 
-- `POST /v1/publish` with `Content-Type: application/zip`. Optional `X-Peekaboop-Slug` and `Authorization: Bearer <token>`. Response `{ url, slug, token?, expiresAt, version, notice? }`. `token` is present on the first publish only. `notice`, when present, is shown to the user.
+- `POST /v1/publish` with `Content-Type: application/zip`. Optional `X-Peekaboop-Slug`, `X-Peekaboop-Keep: 1`, and `Authorization: Bearer <token>`. Response `{ url, slug, token?, expiresAt, endsAt, kept, version, notice? }`. `token` is present on the first publish only. `notice`, when present, is shown to the user.
+- `POST /v1/keep` with the bearer token and `X-Peekaboop-Slug`. Response `{ url, slug, expiresAt, endsAt, kept, version }`. The files are not replaced.
 - `POST /v1/rotate` with the bearer token and `X-Peekaboop-Slug`. Response `{ token }`.
 - `DELETE /v1/sites/:slug` with the bearer token. Success is `204` with an empty body. This client treats any `2xx` as success.
 - Errors are `{ "error": { "code", "message" } }` with these statuses:
@@ -143,7 +145,7 @@ The Worker implements the fixtures in [`contract/`](contract/manifest.json). Sum
 | 413 | `too_large`, `too_many_files` |
 | 429 | `rate_limited` |
 
-A preferred slug always receives a random suffix. Republishing with the token keeps the same URL. The preview goes idle 72 hours after the latest publish, and a republish before the 14-day limit revives that same URL. Only the 14-day hard cap returns `410 site_expired`. Then delete `peekaboop.json` and publish again for a new URL. The client shows the `expiresAt` the server returns and does not compute the deadline itself.
+A preferred slug always receives a random suffix. Republishing with the token keeps the same URL. The preview goes quiet 72 hours after the latest publish. `keep_site` holds it open for 14 days from that request and can revive the same URL after the quiet window. Fourteen days after the last keep or publish, or 90 days after the first publish, the link ends for good and `410 site_expired` is the only expiry that means it cannot come back. Then delete `peekaboop.json` and publish again for a new URL. One address can keep 5 links up. The client shows the `expiresAt` and `endsAt` the server returns and does not compute the deadlines itself.
 
 ## Assumptions
 

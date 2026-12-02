@@ -1,6 +1,6 @@
 {
   "status": 429,
-  "appliesTo": ["publish", "rotate", "delete"],
+  "appliesTo": ["publish", "keep", "rotate", "delete"],
   "body": {
     "error": {
       "code": "rate_limited",

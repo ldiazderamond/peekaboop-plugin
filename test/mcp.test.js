@@ -35,7 +35,7 @@ test("the stdio server publishes a sample and reports created versus replaced", 
     const listed = await client.request("tools/list", {});
     assert.deepEqual(
       listed.tools.map((tool) => tool.name),
-      ["publish", "rotate_token", "delete_site"],
+      ["publish", "keep_site", "rotate_token", "delete_site"],
     );
     const first = await client.request("tools/call", {
       name: "publish",

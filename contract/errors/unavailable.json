@@ -1,0 +1,10 @@
+{
+  "status": 503,
+  "appliesTo": ["publish", "keep"],
+  "body": {
+    "error": {
+      "code": "unavailable",
+      "message": "Peekaboop cannot keep links up until it is configured."
+    }
+  }
+}
