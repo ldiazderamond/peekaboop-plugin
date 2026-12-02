@@ -19,10 +19,5 @@
       "code": "unavailable",
       "message": "Peekaboop cannot keep links up right now. Publish without keeping it, and the link stays open for 72 hours."
     }
-  },
-  "appliesTo": [
-    "publish",
-    "keep"
-  ],
-  "notes": "Copied from peekaboop contract/captured/keep-503.json at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee."
+  }
 }

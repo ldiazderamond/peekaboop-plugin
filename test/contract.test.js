@@ -32,7 +32,11 @@ test("fixtures pin the status codes and the client help for every error", () => 
     assert.equal(fixture.status, SPEC[code]);
     assert.equal(typeof fixture.body.error.message, "string");
     assert.ok(fixture.body.error.message.length > 0);
-    assert.ok(Array.isArray(fixture.appliesTo) && fixture.appliesTo.length > 0);
+    if (code === "unavailable") {
+      assert.equal("appliesTo" in fixture, false);
+    } else {
+      assert.ok(Array.isArray(fixture.appliesTo) && fixture.appliesTo.length > 0);
+    }
     assert.ok(ERROR_HELP[code].length > 0);
   }
 });
@@ -104,7 +108,7 @@ test("fixtures pin paths, limits, and the publish response shapes", () => {
 test("410 site_expired is the 14-day limit, and the 72-hour window stays revivable", () => {
   assert.equal(
     ERROR_HELP.site_expired,
-    "This link has ended and cannot come back. Delete peekaboop.json and publish again for a new URL.",
+    "This link has ended and cannot come back. Publish again for a new URL.",
   );
   assert.doesNotMatch(ERROR_HELP.site_expired, /72/);
   const docs = [

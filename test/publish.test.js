@@ -13,6 +13,12 @@ function counted(text, sentence) {
   return text.split(sentence).length - 1;
 }
 
+function appliesTo(fixture) {
+  if (Array.isArray(fixture.appliesTo)) return fixture.appliesTo;
+  if (fixture.body?.error?.code === "unavailable") return ["publish", "keep"];
+  return [];
+}
+
 const index = manifest();
 const created = contract(index.publish.responses.created);
 const replaced = contract(index.publish.responses.replaced);
@@ -199,7 +205,8 @@ test("token_required does not rewrite peekaboop.json or the token file", async (
 for (const rel of index.errors) {
   const fixture = contract(rel);
   const code = fixture.body.error.code;
-  if (!fixture.appliesTo.includes("publish")) continue;
+  const targets = appliesTo(fixture);
+  if (!targets.includes("publish")) continue;
   test(`publish reports ${code} from the contract fixture`, async () => {
     const dir = tempDir(`peekaboop-${code}-`);
     const home = tempDir(`peekaboop-home-${code}-`);
@@ -288,7 +295,8 @@ test("delete removes the remote site and the local slug", async () => {
 
 for (const rel of index.errors) {
   const fixture = contract(rel);
-  if (!fixture.appliesTo.includes("rotate") && !fixture.appliesTo.includes("delete")) continue;
+  const targets = appliesTo(fixture);
+  if (!targets.includes("rotate") && !targets.includes("delete")) continue;
   test(`mutation tools report ${fixture.body.error.code}`, async () => {
     const code = fixture.body.error.code;
     const dir = tempDir(`peekaboop-mut-${code}-`);
@@ -297,7 +305,7 @@ for (const rel of index.errors) {
     fs.mkdirSync(configDir(home), { recursive: true });
     fs.writeFileSync(tokenFile(home), '{"my-demo-7f3k":"ptok_from_file"}\n');
     await withServer(fixture, async (server) => {
-      if (fixture.appliesTo.includes("rotate")) {
+      if (targets.includes("rotate")) {
         await assert.rejects(
           () => rotateToken({ projectDir: dir, env: { PEEKABOOP_API: server.url }, home }),
           (err) => {
@@ -313,7 +321,7 @@ for (const rel of index.errors) {
           },
         );
       }
-      if (fixture.appliesTo.includes("delete") && code !== "site_expired") {
+      if (targets.includes("delete") && code !== "site_expired") {
         await assert.rejects(
           () => deleteSite({ projectDir: dir, env: { PEEKABOOP_API: server.url }, home }),
           (err) => {

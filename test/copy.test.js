@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { ERROR_HELP } from "../lib/errors.js";
-import { repoPath } from "./helpers.js";
+import { ERROR_HELP, formatApiError } from "../lib/errors.js";
+import { contract, repoPath } from "./helpers.js";
 
 const readme = fs.readFileSync(repoPath("README.md"), "utf8");
 const skill = fs.readFileSync(repoPath("skills", "share-preview", "SKILL.md"), "utf8");
@@ -21,6 +21,30 @@ test("each keep gives 14 more days, up to 90 days from the first publish", () =>
   assert.equal(skill.includes(sentence), true);
   assert.equal(readme.includes(sentence), true);
   assert.doesNotMatch(skill, /starts the 14 days over/);
+});
+
+test("409, 503, and 410 help are the service sentence, printed once", () => {
+  const cases = [
+    [409, "errors/too_many_kept.json"],
+    [503, "errors/unavailable.json"],
+    [410, "errors/site_expired.json"],
+  ];
+  for (const [status, rel] of cases) {
+    const fixture = contract(rel);
+    const code = fixture.body.error.code;
+    const sentence = fixture.body.error.message;
+    assert.equal(ERROR_HELP[code], sentence);
+    assert.equal(ERROR_HELP[code].includes("delete_site"), false);
+    const text = formatApiError(status, code, sentence);
+    assert.equal(text, `Peekaboop API ${status} ${code}: ${sentence}`);
+    assert.equal(text.includes("Server said"), false);
+    assert.equal(text.split(sentence).length - 1, 1);
+  }
+  const unavailable = contract("errors/unavailable.json");
+  assert.equal("appliesTo" in unavailable, false);
+  assert.equal("notes" in unavailable, false);
+  const skill = fs.readFileSync(repoPath("skills", "share-preview", "SKILL.md"), "utf8");
+  assert.match(skill, /Delete one with `delete_site`, then keep another/);
 });
 
 test("site_not_found says the name may have been taken down or blocked", () => {
