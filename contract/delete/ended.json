@@ -1,0 +1,24 @@
+{
+  "capturedFrom": "wrangler dev",
+  "request": {
+    "method": "DELETE",
+    "path": "/v1/sites/ended-cq8y"
+  },
+  "status": 410,
+  "headers": {
+    "cache-control": "no-store, no-transform",
+    "content-encoding": "gzip",
+    "content-security-policy": "form-action 'self'",
+    "content-type": "application/json; charset=utf-8",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex"
+  },
+  "body": {
+    "error": {
+      "code": "site_expired",
+      "message": "This link has already ended. There is nothing left to delete."
+    }
+  },
+  "notes": "Copied from peekaboop contract/captured/delete-410.json at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee."
+}

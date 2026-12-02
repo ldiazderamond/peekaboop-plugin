@@ -3,8 +3,13 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { panelUrl } from "../lib/format-publish.js";
 import { contract, listen, manifest, repoPath, tempDir, writeFile } from "./helpers.js";
 import { openClient } from "./mcp-client.js";
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 test("the stdio server publishes a sample and reports created versus replaced", async () => {
   const index = manifest();
@@ -35,27 +40,33 @@ test("the stdio server publishes a sample and reports created versus replaced", 
     const listed = await client.request("tools/list", {});
     assert.deepEqual(
       listed.tools.map((tool) => tool.name),
-      ["publish", "rotate_token", "delete_site"],
+      ["publish", "keep_site", "rotate_token", "delete_site"],
     );
     const first = await client.request("tools/call", {
       name: "publish",
       arguments: { slug: "my-demo" },
     });
     assert.equal(first.isError, false);
-    assert.match(first.content[0].text, /Created https:\/\/my-demo-7f3k\.peekaboop\.page/);
-    assert.match(first.content[0].text, /Panel: https:\/\/my-demo-7f3k--panel\.peekaboop\.page/);
-    assert.match(first.content[0].text, /2026-12-01T23:24:00.000Z/);
+    assert.match(first.content[0].text, new RegExp(`Created ${escapeRegExp(created.body.url)}`));
+    assert.match(first.content[0].text, new RegExp(`Panel: ${escapeRegExp(panelUrl(created.body.url))}`));
+    assert.match(first.content[0].text, new RegExp(`Open until: ${escapeRegExp(created.body.expiresAt)}`));
+    if (created.body.endsAt) {
+      assert.match(first.content[0].text, new RegExp(`Ends for good: ${escapeRegExp(created.body.endsAt)}`));
+    }
     assert.match(first.content[0].text, /"outcome": "created"/);
-    assert.match(first.content[0].text, new RegExp(`Notice: ${created.body.notice.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+    if (created.body.notice) {
+      assert.match(first.content[0].text, new RegExp(`Notice: ${escapeRegExp(created.body.notice)}`));
+    }
     const second = await client.request("tools/call", {
       name: "publish",
       arguments: {},
     });
-    assert.match(second.content[0].text, /Replaced https:\/\/my-demo-7f3k\.peekaboop\.page/);
-    assert.match(second.content[0].text, /Panel: https:\/\/my-demo-7f3k--panel\.peekaboop\.page/);
+    assert.match(second.content[0].text, new RegExp(`Replaced ${escapeRegExp(replaced.body.url)}`));
+    assert.match(second.content[0].text, new RegExp(`Panel: ${escapeRegExp(panelUrl(replaced.body.url))}`));
+    assert.match(second.content[0].text, new RegExp(`Open until: ${escapeRegExp(replaced.body.expiresAt)}`));
     assert.match(second.content[0].text, /"outcome": "replaced"/);
     assert.equal(
-      fs.readFileSync(path.join(dir, "peekaboop.json"), "utf8").includes("ptok_created_example"),
+      fs.readFileSync(path.join(dir, "peekaboop.json"), "utf8").includes(created.body.token),
       false,
     );
     assert.doesNotMatch(second.content[0].text, /^Notice:/m);
@@ -96,9 +107,29 @@ test("peekaboop publish prints a server notice on stdout", async () => {
       });
     });
     assert.equal(printed.status, 0, printed.stderr);
-    assert.match(printed.stdout, new RegExp(`Notice: ${created.body.notice.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
-    assert.equal(printed.stderr.includes(created.body.notice), false);
+    if (created.body.notice) {
+      assert.match(printed.stdout, new RegExp(`Notice: ${created.body.notice.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+      assert.equal(printed.stderr.includes(created.body.notice), false);
+    } else {
+      assert.doesNotMatch(printed.stdout, /^Notice:/m);
+    }
   } finally {
     await server.close();
+  }
+});
+
+test("server instructions state the 90-day keep limit and when a link goes quiet", async () => {
+  const dir = tempDir("peekaboop-instructions-");
+  const client = openClient({
+    cwd: dir,
+    env: { HOME: dir, CLAUDE_PROJECT_DIR: dir },
+  });
+  try {
+    const init = await client.initialize();
+    assert.match(init.instructions, /A link goes quiet only after 72 hours without a keep/);
+    assert.match(init.instructions, /Each keep gives 14 more days, up to 90 days from the first publish/);
+    assert.doesNotMatch(init.instructions, /for 14 days/);
+  } finally {
+    await client.close();
   }
 });

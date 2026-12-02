@@ -1,0 +1,26 @@
+{
+  "capturedFrom": "wrangler dev",
+  "request": {
+    "method": "POST",
+    "path": "/v1/keep"
+  },
+  "status": 200,
+  "headers": {
+    "cache-control": "no-store, no-transform",
+    "content-encoding": "gzip",
+    "content-security-policy": "form-action 'self'",
+    "content-type": "application/json; charset=utf-8",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex"
+  },
+  "body": {
+    "url": "https://wall-hb49.peekaboop.page",
+    "slug": "wall-hb49",
+    "expiresAt": "2026-12-12T11:53:35.277Z",
+    "endsAt": "2026-12-12T11:53:35.277Z",
+    "kept": true,
+    "version": 1
+  },
+  "notes": "Copied from peekaboop contract/captured/keep-90-day.json at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee."
+}

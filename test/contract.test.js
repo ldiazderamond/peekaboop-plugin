@@ -16,6 +16,8 @@ const SPEC = {
   site_expired: 410,
   too_large: 413,
   too_many_files: 413,
+  too_many_kept: 409,
+  unavailable: 503,
   rate_limited: 429,
 };
 
@@ -30,7 +32,11 @@ test("fixtures pin the status codes and the client help for every error", () => 
     assert.equal(fixture.status, SPEC[code]);
     assert.equal(typeof fixture.body.error.message, "string");
     assert.ok(fixture.body.error.message.length > 0);
-    assert.ok(Array.isArray(fixture.appliesTo) && fixture.appliesTo.length > 0);
+    if (code === "unavailable") {
+      assert.equal("appliesTo" in fixture, false);
+    } else {
+      assert.ok(Array.isArray(fixture.appliesTo) && fixture.appliesTo.length > 0);
+    }
     assert.ok(ERROR_HELP[code].length > 0);
   }
 });
@@ -56,22 +62,35 @@ test("fixtures pin paths, limits, and the publish response shapes", () => {
   assert.equal(publish.path, PATHS.publish);
   assert.equal(publish.headers["content-type"], "application/zip");
   assert.ok(publish.optionalHeaders["x-peekaboop-slug"]);
+  assert.ok(publish.optionalHeaders["x-peekaboop-keep"]);
   assert.ok(publish.optionalHeaders.authorization);
 
-  assert.equal(created.status, 200);
-  assert.equal(created.body.url, "https://my-demo-7f3k.peekaboop.page");
-  assert.equal(created.body.slug, "my-demo-7f3k");
+  assert.equal(created.status, 201);
+  assert.equal(created.body.url, `https://${created.body.slug}.peekaboop.page`);
+  assert.equal(typeof created.body.slug, "string");
   assert.equal(typeof created.body.token, "string");
   assert.equal(typeof created.body.expiresAt, "string");
+  assert.equal(typeof created.body.endsAt, "string");
+  assert.equal(created.body.kept, false);
   assert.equal(created.body.version, 1);
-  assert.equal(typeof created.body.notice, "string");
-  assert.equal("notice" in replaced.body, false);
+  if ("notice" in created.body) {
+    assert.equal(typeof created.body.notice, "string");
+  }
+  assert.equal("token" in replaced.body, false);
 
   assert.equal(replaced.status, 200);
-  assert.equal(replaced.body.url, created.body.url);
-  assert.equal(replaced.body.slug, created.body.slug);
-  assert.equal("token" in replaced.body, false);
+  assert.equal(replaced.body.url, `https://${replaced.body.slug}.peekaboop.page`);
+  assert.equal(typeof replaced.body.expiresAt, "string");
+  assert.equal(typeof replaced.body.endsAt, "string");
+  assert.equal(typeof replaced.body.kept, "boolean");
   assert.equal(replaced.body.version, 2);
+  assert.equal(replaced.body.kept, false);
+  const republishKept = contract(index.publish.responses.republishKept);
+  assert.equal(republishKept.status, 200);
+  assert.equal(republishKept.body.kept, true);
+  assert.equal(republishKept.body.version, 2);
+  assert.equal(typeof republishKept.body.endsAt, "string");
+  assert.equal("token" in republishKept.body, false);
 
   assert.equal(rotate.method, "POST");
   assert.equal(rotate.path, PATHS.rotate);
@@ -89,7 +108,7 @@ test("fixtures pin paths, limits, and the publish response shapes", () => {
 test("410 site_expired is the 14-day limit, and the 72-hour window stays revivable", () => {
   assert.equal(
     ERROR_HELP.site_expired,
-    "The preview hit its 14-day limit. Delete peekaboop.json and publish again to get a new URL.",
+    "This link has ended and cannot come back. Publish again for a new URL.",
   );
   assert.doesNotMatch(ERROR_HELP.site_expired, /72/);
   const docs = [

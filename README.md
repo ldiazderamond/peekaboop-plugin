@@ -46,7 +46,7 @@ Add this to `~/.cursor/mcp.json` (or the project `.cursor/mcp.json`):
 }
 ```
 
-Cursor does not load Claude Code skills on its own. The `publish`, `rotate_token`, and `delete_site` tool descriptions tell the agent to call the MCP server instead of zipping the site itself. You can also copy `skills/share-preview` into the project's Cursor skills directory if you want the `/share-preview` instructions loaded as a skill.
+Cursor does not load Claude Code skills on its own. The `publish`, `keep_site`, `rotate_token`, and `delete_site` tool descriptions tell the agent to call the MCP server instead of zipping the site itself. You can also copy `skills/share-preview` into the project's Cursor skills directory if you want the `/share-preview` instructions loaded as a skill.
 
 ## Other stdio MCP clients
 
@@ -69,7 +69,8 @@ The process speaks newline-delimited JSON-RPC on stdin/stdout and does not write
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `publish` | optional `path`, optional `slug` | Discover or take the given file/directory, zip it, upload it, and return the URL, expiry, and whether the site was created or replaced. |
+| `publish` | optional `path`, optional `slug`, optional `keep` | Discover or take the given file/directory, zip it, upload it, and return the URL, the time the link is open until, when it ends for good, and whether the site was created or replaced. A link goes quiet only after 72 hours without a keep. Keeping it brings the same link back. `keep` gives 14 more days, up to 90 days from the first publish. |
+| `keep_site` | optional `path`, optional `slug` | Hold an existing link open without uploading again. Each keep gives 14 more days, up to 90 days from the first publish. After 72 hours without keep, the link goes quiet. Keeping it brings the same link back. |
 | `rotate_token` | optional `path`, optional `slug` | Ask the Worker for a new bearer token and store it outside the project. |
 | `delete_site` | optional `path`, optional `slug` | Delete the remote site and the local slug record. |
 
@@ -111,7 +112,7 @@ peekaboop token my-demo-7f3k
 
 If `peekaboop.json` contains any other key, including a token, that key is removed and is not used as a credential.
 
-`PEEKABOOP_TOKEN`, when set, overrides the token file for republish, rotate, and delete. That is the CI and teammate path. It is not sent on the first publish of a project that has no slug yet. A value left in the environment keeps overriding the file after `rotate_token`; update the variable to the new token. `peekaboop token` prints the file, not the environment variable.
+`PEEKABOOP_TOKEN`, when set, overrides the token file for republish, keep, rotate, and delete. That is the CI and teammate path. It is not sent on the first publish of a project that has no slug yet. A value left in the environment keeps overriding the file after `rotate_token`; update the variable to the new token. `peekaboop token` prints the file, not the environment variable.
 
 If `peekaboop.json` has a slug and neither the environment variable nor the token file has a token, the publish is still sent. The Worker answers `401 token_required`. The tool tells the agent to get the token from whoever published first, set `PEEKABOOP_TOKEN`, or delete `peekaboop.json` to publish a new site.
 
@@ -120,7 +121,7 @@ If `peekaboop.json` has a slug and neither the environment variable nor the toke
 | Variable | Default | Role |
 | --- | --- | --- |
 | `PEEKABOOP_API` | `https://api.peekaboop.dev` | Origin of the Worker, without `/v1` and without a username or password. `https` is required. `http` is allowed only for `localhost`, `127.0.0.1`, and `::1`. |
-| `PEEKABOOP_TOKEN` | unset | Bearer token that overrides the token file for an existing slug. |
+| `PEEKABOOP_TOKEN` | unset | Bearer token that overrides the token file for keep, republish, rotate, and delete of an existing slug. |
 | `XDG_CONFIG_HOME` | unset | When set, tokens are stored in `$XDG_CONFIG_HOME/peekaboop/tokens.json` instead of `~/.config/peekaboop/tokens.json`. |
 | `CLAUDE_PROJECT_DIR` | process working directory | Project root Claude Code gives the plugin server. `peekaboop.json` is written here when the site lives inside it. |
 
@@ -128,7 +129,8 @@ If `peekaboop.json` has a slug and neither the environment variable nor the toke
 
 The Worker implements the fixtures in [`contract/`](contract/manifest.json). Summary:
 
-- `POST /v1/publish` with `Content-Type: application/zip`. Optional `X-Peekaboop-Slug` and `Authorization: Bearer <token>`. Response `{ url, slug, token?, expiresAt, version, notice? }`. `token` is present on the first publish only. `notice`, when present, is shown to the user.
+- `POST /v1/publish` with `Content-Type: application/zip`. Optional `X-Peekaboop-Slug`, `X-Peekaboop-Keep: 1`, and `Authorization: Bearer <token>`. Response `{ url, slug, token?, expiresAt, endsAt, kept, version, notice? }`. `token` is present on the first publish only. `notice`, when present, is shown to the user.
+- `POST /v1/keep` with the bearer token and `X-Peekaboop-Slug`. Response `{ url, slug, expiresAt, endsAt, kept, version }`. The files are not replaced.
 - `POST /v1/rotate` with the bearer token and `X-Peekaboop-Slug`. Response `{ token }`.
 - `DELETE /v1/sites/:slug` with the bearer token. Success is `204` with an empty body. This client treats any `2xx` as success.
 - Errors are `{ "error": { "code", "message" } }` with these statuses:
@@ -139,11 +141,13 @@ The Worker implements the fixtures in [`contract/`](contract/manifest.json). Sum
 | 401 | `token_required` |
 | 403 | `invalid_token` |
 | 404 | `site_not_found` |
+| 409 | `too_many_kept` |
 | 410 | `site_expired` |
 | 413 | `too_large`, `too_many_files` |
 | 429 | `rate_limited` |
+| 503 | `unavailable` |
 
-A preferred slug always receives a random suffix. Republishing with the token keeps the same URL. The preview goes idle 72 hours after the latest publish, and a republish before the 14-day limit revives that same URL. Only the 14-day hard cap returns `410 site_expired`. Then delete `peekaboop.json` and publish again for a new URL. The client shows the `expiresAt` the server returns and does not compute the deadline itself.
+A preferred slug always receives a random suffix. Republishing with the token keeps the same URL. After 72 hours without keep, the link goes quiet. Keeping it brings the same link back. Each keep gives 14 more days, up to 90 days from the first publish. The link then ends for good, and `410 site_expired` is the only end that means it cannot come back. `delete_site` on an ended link removes the local record and reports that the link had already ended. Publish again for a new URL. `409 too_many_kept` means this address already has 5 links kept up: delete one, then keep another. `503 unavailable` means keeping is unavailable; a publish without keep lasts 72 hours. One address can keep 5 links up. The client shows the `expiresAt` and `endsAt` the server returns and does not compute the deadlines itself.
 
 ## Assumptions
 
@@ -151,7 +155,7 @@ A preferred slug always receives a random suffix. Republishing with the token ke
 - `DELETE` success in the fixture is `204` and an empty body. Any other `2xx` is also treated as success, and the body is ignored.
 - `version` is returned to the agent when the server sends it. It is not stored in `peekaboop.json`.
 - `PEEKABOOP_TOKEN` overrides the stored token only for a site that already has a slug. A first publish does not send it.
-- On `site_not_found` or `site_expired` from delete, the local slug file and stored token are removed, and the server error is still returned.
+- On `site_expired` from delete, the local slug file and stored token are removed and the tool reports success: the link had already ended. On `site_not_found` from delete, the local record is removed and the server error is still returned.
 - The public URL is whatever `url` the Worker returns. This client does not choose the hostname. The Panel line inserts `--panel` into that host.
 - Header names are the ones in the fixtures. HTTP treats them as case-insensitive.
 - v1 does not honour `.gitignore`.

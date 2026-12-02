@@ -8,6 +8,17 @@ import { configDir, readTokens, tokenFile } from "../lib/tokens.js";
 import { inspectZip } from "../lib/zip.js";
 import { contract, listen, manifest, tempDir, treeHas, writeFile } from "./helpers.js";
 
+function counted(text, sentence) {
+  if (!sentence) return 0;
+  return text.split(sentence).length - 1;
+}
+
+function appliesTo(fixture) {
+  if (Array.isArray(fixture.appliesTo)) return fixture.appliesTo;
+  if (fixture.body?.error?.code === "unavailable") return ["publish", "keep"];
+  return [];
+}
+
 const index = manifest();
 const created = contract(index.publish.responses.created);
 const replaced = contract(index.publish.responses.replaced);
@@ -194,7 +205,8 @@ test("token_required does not rewrite peekaboop.json or the token file", async (
 for (const rel of index.errors) {
   const fixture = contract(rel);
   const code = fixture.body.error.code;
-  if (!fixture.appliesTo.includes("publish")) continue;
+  const targets = appliesTo(fixture);
+  if (!targets.includes("publish")) continue;
   test(`publish reports ${code} from the contract fixture`, async () => {
     const dir = tempDir(`peekaboop-${code}-`);
     const home = tempDir(`peekaboop-home-${code}-`);
@@ -212,7 +224,13 @@ for (const rel of index.errors) {
         (err) => {
           assert.equal(err.code, code);
           assert.equal(err.message.includes(ERROR_HELP[code]), true);
-          assert.equal(err.message.includes(fixture.body.error.message), true);
+          if (code === "rate_limited") {
+            assert.equal(counted(err.message, ERROR_HELP.rate_limited), 1);
+            assert.equal(err.message.includes("Server said"), false);
+            assert.equal(err.message.includes("Too many publishes"), false);
+          } else {
+            assert.equal(counted(err.message, fixture.body.error.message), 1);
+          }
           return true;
         },
       );
@@ -277,7 +295,8 @@ test("delete removes the remote site and the local slug", async () => {
 
 for (const rel of index.errors) {
   const fixture = contract(rel);
-  if (!fixture.appliesTo.includes("rotate") && !fixture.appliesTo.includes("delete")) continue;
+  const targets = appliesTo(fixture);
+  if (!targets.includes("rotate") && !targets.includes("delete")) continue;
   test(`mutation tools report ${fixture.body.error.code}`, async () => {
     const code = fixture.body.error.code;
     const dir = tempDir(`peekaboop-mut-${code}-`);
@@ -286,16 +305,36 @@ for (const rel of index.errors) {
     fs.mkdirSync(configDir(home), { recursive: true });
     fs.writeFileSync(tokenFile(home), '{"my-demo-7f3k":"ptok_from_file"}\n');
     await withServer(fixture, async (server) => {
-      if (fixture.appliesTo.includes("rotate")) {
+      if (targets.includes("rotate")) {
         await assert.rejects(
           () => rotateToken({ projectDir: dir, env: { PEEKABOOP_API: server.url }, home }),
-          (err) => err.code === code && err.message.includes(ERROR_HELP[code]) && err.message.includes(fixture.body.error.message),
+          (err) => {
+            assert.equal(err.code, code);
+            assert.equal(err.message.includes(ERROR_HELP[code]), true);
+            if (code === "rate_limited") {
+              assert.equal(err.message.includes("Server said"), false);
+              assert.equal(err.message.includes("Too many publishes"), false);
+            } else {
+              assert.equal(counted(err.message, fixture.body.error.message), 1);
+            }
+            return true;
+          },
         );
       }
-      if (fixture.appliesTo.includes("delete")) {
+      if (targets.includes("delete") && code !== "site_expired") {
         await assert.rejects(
           () => deleteSite({ projectDir: dir, env: { PEEKABOOP_API: server.url }, home }),
-          (err) => err.code === code && err.message.includes(ERROR_HELP[code]) && err.message.includes(fixture.body.error.message),
+          (err) => {
+            assert.equal(err.code, code);
+            assert.equal(err.message.includes(ERROR_HELP[code]), true);
+            if (code === "rate_limited") {
+              assert.equal(err.message.includes("Server said"), false);
+              assert.equal(err.message.includes("Too many publishes"), false);
+            } else {
+              assert.equal(counted(err.message, fixture.body.error.message), 1);
+            }
+            return true;
+          },
         );
       }
       assert.ok(server.requests.length > 0);

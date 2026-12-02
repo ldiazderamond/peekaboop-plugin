@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/ldiazderamond/peekaboop",
+  "branch": "feat/keep-it-up",
+  "commit": "d578d0589697713fe7e917dc38434679b475205a",
+  "notes": "Publish, keep, 409, 429, 410, and the unknown-route 404 are copied from contract/captured/ at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee. publish/responses/replaced.json is a byte-for-byte copy of contract/captured/republish-plain-200.json and publish/responses/republish-kept-200.json is a byte-for-byte copy of contract/captured/republish-kept-200.json, both taken from d578d0589697713fe7e917dc38434679b475205a. errors/unavailable.json is a byte-for-byte copy of contract/captured/keep-503.json at that same commit. Each republish capture's note field records wrangler commit 788bc7f151b5e6811c7e7fb3c216e4472b8248ee."
+}

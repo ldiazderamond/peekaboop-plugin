@@ -1,10 +1,10 @@
 {
   "status": 410,
-  "appliesTo": ["publish", "rotate", "delete"],
+  "appliesTo": ["publish", "keep", "rotate", "delete"],
   "body": {
     "error": {
       "code": "site_expired",
-      "message": "The preview hit its 14-day limit and was removed."
+      "message": "This link has ended and cannot come back. Publish again for a new URL."
     }
   }
 }

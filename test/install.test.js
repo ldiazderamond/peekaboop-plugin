@@ -31,6 +31,7 @@ test("the Claude Code plugin, skill, and stdio entry point are installable", () 
   assert.match(skill, /Do not read the site files/);
   assert.match(skill, /Do not zip them/);
   assert.match(skill, /Do not upload them/);
+  assert.match(skill, /keep_site/);
   assert.match(skill, /rotate_token/);
   assert.match(skill, /delete_site/);
   assert.match(skill, /PEEKABOOP_TOKEN/);

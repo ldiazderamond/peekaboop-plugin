@@ -1,11 +1,27 @@
 {
-  "status": 200,
+  "capturedFrom": "wrangler dev",
+  "request": {
+    "method": "POST",
+    "path": "/v1/publish"
+  },
+  "status": 201,
+  "headers": {
+    "cache-control": "no-store, no-transform",
+    "content-encoding": "gzip",
+    "content-security-policy": "form-action 'self'",
+    "content-type": "application/json; charset=utf-8",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex"
+  },
   "body": {
-    "url": "https://my-demo-7f3k.peekaboop.page",
-    "slug": "my-demo-7f3k",
-    "token": "ptok_created_example",
-    "expiresAt": "2026-12-01T23:24:00.000Z",
+    "url": "https://plain-mug6.peekaboop.page",
+    "slug": "plain-mug6",
+    "expiresAt": "2026-12-05T11:53:24.552Z",
+    "endsAt": "2026-12-16T11:53:24.552Z",
+    "kept": false,
     "version": 1,
-    "notice": "The preferred slug was adjusted. The public slug is my-demo-7f3k."
-  }
+    "token": "TcWUjXIWpbClSLV_evkBrteDXjR0VcQS0B-52ZURNSU"
+  },
+  "notes": "Copied from peekaboop contract/captured/publish-201.json at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee."
 }

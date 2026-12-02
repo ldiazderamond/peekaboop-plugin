@@ -1,9 +1,26 @@
 {
+  "capturedFrom": "wrangler dev",
+  "note": "Captured from wrangler dev at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee. Republish of a plain link.",
+  "request": {
+    "method": "POST",
+    "path": "/v1/publish"
+  },
   "status": 200,
+  "headers": {
+    "cache-control": "no-store, no-transform",
+    "content-encoding": "gzip",
+    "content-security-policy": "form-action 'self'",
+    "content-type": "application/json; charset=utf-8",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex"
+  },
   "body": {
-    "url": "https://my-demo-7f3k.peekaboop.page",
-    "slug": "my-demo-7f3k",
-    "expiresAt": "2026-12-02T12:00:00.000Z",
+    "url": "https://plain-again-2kwu.peekaboop.page",
+    "slug": "plain-again-2kwu",
+    "expiresAt": "2026-12-05T12:01:46.991Z",
+    "endsAt": "2026-12-16T12:01:46.991Z",
+    "kept": false,
     "version": 2
   }
 }
