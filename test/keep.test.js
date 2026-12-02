@@ -34,30 +34,28 @@ function seed(dir, home, slug = "my-demo-7f3k", token = "ptok_from_file") {
   return { slug, token };
 }
 
-test("publish that asked to keep fails when the service did not keep the link", async () => {
+test("a publish that was not kept still returns the url with kept false", async () => {
   const dir = tempDir("peekaboop-not-kept-");
   const home = tempDir("peekaboop-not-kept-home-");
   writeFile(dir, "index.html", "<h1>Hello</h1>");
-  const body = { ...created.body };
-  delete body.kept;
-  await listenAnd(body, created.status, async (server) => {
-    await assert.rejects(
-      () => publishSite({
-        projectDir: dir,
-        slug: "my-demo",
-        keep: true,
-        env: { PEEKABOOP_API: server.url },
-        home,
-      }),
-      (err) => {
-        assert.equal(err.message, NOT_KEPT);
-        assert.equal(err.verbatim, true);
-        assert.equal(err.message.includes("delete"), false);
-        return true;
-      },
-    );
+  assert.equal(created.body.kept, false);
+  await listenAnd(created.body, created.status, async (server) => {
+    const result = await publishSite({
+      projectDir: dir,
+      slug: "my-demo",
+      keep: true,
+      env: { PEEKABOOP_API: server.url },
+      home,
+    });
     assert.equal(server.requests[0].headers["x-peekaboop-keep"], "1");
-    assert.equal(server.requests[0].headers["content-type"], "application/zip");
+    assert.equal(result.url, created.body.url);
+    assert.equal(result.kept, false);
+    assert.equal(result.notes[0], NOT_KEPT);
+    const text = formatPublishResult(result);
+    assert.match(text, new RegExp(escapeRegExp(created.body.url)));
+    assert.match(text, /"kept": false/);
+    assert.match(text, new RegExp(`Note: ${escapeRegExp(NOT_KEPT)}`));
+    assert.doesNotMatch(text, /delete peekaboop\.json/i);
   });
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "peekaboop.json"), "utf8")), {
     slug: created.body.slug,
@@ -422,26 +420,27 @@ test("an already-ended delete does not also say the slug was deleted", async () 
   }
 });
 
-test("the not-kept publish is a failed tool result and does not say to delete", async () => {
+test("a not-kept publish tool result includes the url and kept false", async () => {
   const dir = tempDir("peekaboop-not-kept-mcp-");
   const home = tempDir("peekaboop-not-kept-mcp-home-");
   writeFile(dir, "index.html", "<h1>Hello</h1>");
-  const body = { ...created.body };
-  delete body.kept;
-  const server = await listen(async () => ({ status: created.status, body }));
+  const server = await listen(async () => ({ status: created.status, body: created.body }));
   const client = openClient({
     cwd: dir,
     env: { HOME: home, PEEKABOOP_API: server.url, CLAUDE_PROJECT_DIR: dir },
   });
   try {
     await client.initialize();
-    const failed = await client.request("tools/call", {
+    const printed = await client.request("tools/call", {
       name: "publish",
       arguments: { slug: "my-demo", keep: true },
     });
-    assert.equal(failed.isError, true);
-    assert.equal(failed.content[0].text, NOT_KEPT);
-    assert.equal(failed.content[0].text.includes("delete"), false);
+    assert.equal(printed.isError, false);
+    const text = printed.content[0].text;
+    assert.match(text, new RegExp(escapeRegExp(created.body.url)));
+    assert.match(text, /"kept": false/);
+    assert.match(text, new RegExp(escapeRegExp(NOT_KEPT)));
+    assert.doesNotMatch(text, /delete peekaboop\.json/i);
   } finally {
     await client.close();
     await server.close();
