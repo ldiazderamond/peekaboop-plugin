@@ -1,10 +1,28 @@
 {
+  "capturedFrom": "wrangler dev",
+  "request": {
+    "method": "POST",
+    "path": "/v1/keep"
+  },
   "status": 503,
-  "appliesTo": ["publish", "keep"],
+  "headers": {
+    "cache-control": "no-store, no-transform",
+    "content-encoding": "gzip",
+    "content-security-policy": "form-action 'self'",
+    "content-type": "application/json; charset=utf-8",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex"
+  },
   "body": {
     "error": {
       "code": "unavailable",
-      "message": "Peekaboop cannot keep links up until it is configured."
+      "message": "Peekaboop cannot keep links up right now. Publish without keeping it, and the link stays open for 72 hours."
     }
-  }
+  },
+  "appliesTo": [
+    "publish",
+    "keep"
+  ],
+  "notes": "Copied from peekaboop contract/captured/keep-503.json at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee."
 }

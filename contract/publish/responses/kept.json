@@ -1,0 +1,27 @@
+{
+  "capturedFrom": "wrangler dev",
+  "request": {
+    "method": "POST",
+    "path": "/v1/publish"
+  },
+  "status": 201,
+  "headers": {
+    "cache-control": "no-store, no-transform",
+    "content-encoding": "gzip",
+    "content-security-policy": "form-action 'self'",
+    "content-type": "application/json; charset=utf-8",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex"
+  },
+  "body": {
+    "url": "https://header-a9u6.peekaboop.page",
+    "slug": "header-a9u6",
+    "expiresAt": "2026-12-16T11:53:24.595Z",
+    "endsAt": "2026-12-16T11:53:24.595Z",
+    "kept": true,
+    "version": 1,
+    "token": "bqORDN_YtD-aO7h3WJtMuZxWNX2zR_c-Xp7-0ipHctk"
+  },
+  "notes": "Copied from peekaboop contract/captured/publish-keep-201.json at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee."
+}

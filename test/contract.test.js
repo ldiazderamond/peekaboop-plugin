@@ -58,21 +58,27 @@ test("fixtures pin paths, limits, and the publish response shapes", () => {
   assert.equal(publish.path, PATHS.publish);
   assert.equal(publish.headers["content-type"], "application/zip");
   assert.ok(publish.optionalHeaders["x-peekaboop-slug"]);
+  assert.ok(publish.optionalHeaders["x-peekaboop-keep"]);
   assert.ok(publish.optionalHeaders.authorization);
 
-  assert.equal(created.status, 200);
-  assert.equal(created.body.url, "https://my-demo-7f3k.peekaboop.page");
-  assert.equal(created.body.slug, "my-demo-7f3k");
+  assert.equal(created.status, 201);
+  assert.equal(created.body.url, `https://${created.body.slug}.peekaboop.page`);
+  assert.equal(typeof created.body.slug, "string");
   assert.equal(typeof created.body.token, "string");
   assert.equal(typeof created.body.expiresAt, "string");
+  assert.equal(typeof created.body.endsAt, "string");
+  assert.equal(created.body.kept, false);
   assert.equal(created.body.version, 1);
-  assert.equal(typeof created.body.notice, "string");
-  assert.equal("notice" in replaced.body, false);
+  if ("notice" in created.body) {
+    assert.equal(typeof created.body.notice, "string");
+  }
+  assert.equal("token" in replaced.body, false);
 
   assert.equal(replaced.status, 200);
-  assert.equal(replaced.body.url, created.body.url);
-  assert.equal(replaced.body.slug, created.body.slug);
-  assert.equal("token" in replaced.body, false);
+  assert.equal(replaced.body.url, `https://${replaced.body.slug}.peekaboop.page`);
+  assert.equal(typeof replaced.body.expiresAt, "string");
+  assert.equal(typeof replaced.body.endsAt, "string");
+  assert.equal(typeof replaced.body.kept, "boolean");
   assert.equal(replaced.body.version, 2);
 
   assert.equal(rotate.method, "POST");

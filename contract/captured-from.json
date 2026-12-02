@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/ldiazderamond/peekaboop",
+  "branch": "feat/keep-it-up",
+  "commit": "788bc7f151b5e6811c7e7fb3c216e4472b8248ee",
+  "notes": "Publish, keep, 409, 503, 429, 410, and the unknown-route 404 are copied from contract/captured/ at 788bc7f151b5e6811c7e7fb3c216e4472b8248ee. publish/responses/replaced.json was captured from wrangler dev at 243ac9303f2fa2c181f2da1ca83d2ba19267ba5b because that tree has no republish capture."
+}

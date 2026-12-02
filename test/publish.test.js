@@ -8,6 +8,11 @@ import { configDir, readTokens, tokenFile } from "../lib/tokens.js";
 import { inspectZip } from "../lib/zip.js";
 import { contract, listen, manifest, tempDir, treeHas, writeFile } from "./helpers.js";
 
+function counted(text, sentence) {
+  if (!sentence) return 0;
+  return text.split(sentence).length - 1;
+}
+
 const index = manifest();
 const created = contract(index.publish.responses.created);
 const replaced = contract(index.publish.responses.replaced);
@@ -212,7 +217,13 @@ for (const rel of index.errors) {
         (err) => {
           assert.equal(err.code, code);
           assert.equal(err.message.includes(ERROR_HELP[code]), true);
-          assert.equal(err.message.includes(fixture.body.error.message), true);
+          if (code === "rate_limited") {
+            assert.equal(counted(err.message, ERROR_HELP.rate_limited), 1);
+            assert.equal(err.message.includes("Server said"), false);
+            assert.equal(err.message.includes("Too many publishes"), false);
+          } else {
+            assert.equal(counted(err.message, fixture.body.error.message), 1);
+          }
           return true;
         },
       );
@@ -289,13 +300,33 @@ for (const rel of index.errors) {
       if (fixture.appliesTo.includes("rotate")) {
         await assert.rejects(
           () => rotateToken({ projectDir: dir, env: { PEEKABOOP_API: server.url }, home }),
-          (err) => err.code === code && err.message.includes(ERROR_HELP[code]) && err.message.includes(fixture.body.error.message),
+          (err) => {
+            assert.equal(err.code, code);
+            assert.equal(err.message.includes(ERROR_HELP[code]), true);
+            if (code === "rate_limited") {
+              assert.equal(err.message.includes("Server said"), false);
+              assert.equal(err.message.includes("Too many publishes"), false);
+            } else {
+              assert.equal(counted(err.message, fixture.body.error.message), 1);
+            }
+            return true;
+          },
         );
       }
-      if (fixture.appliesTo.includes("delete")) {
+      if (fixture.appliesTo.includes("delete") && code !== "site_expired") {
         await assert.rejects(
           () => deleteSite({ projectDir: dir, env: { PEEKABOOP_API: server.url }, home }),
-          (err) => err.code === code && err.message.includes(ERROR_HELP[code]) && err.message.includes(fixture.body.error.message),
+          (err) => {
+            assert.equal(err.code, code);
+            assert.equal(err.message.includes(ERROR_HELP[code]), true);
+            if (code === "rate_limited") {
+              assert.equal(err.message.includes("Server said"), false);
+              assert.equal(err.message.includes("Too many publishes"), false);
+            } else {
+              assert.equal(counted(err.message, fixture.body.error.message), 1);
+            }
+            return true;
+          },
         );
       }
       assert.ok(server.requests.length > 0);

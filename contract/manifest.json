@@ -20,9 +20,16 @@
     "request": "publish/request.json",
     "responses": {
       "created": "publish/responses/created.json",
-      "replaced": "publish/responses/replaced.json"
+      "replaced": "publish/responses/replaced.json",
+      "kept": "publish/responses/kept.json"
     }
   },
+  "keep": {
+    "response": "keep/ok.json",
+    "capped": "keep/capped.json",
+    "unknownRoute": "keep/unknown-route.json"
+  },
+  "capturedFrom": "captured-from.json",
   "rotate": {
     "request": "rotate/request.json",
     "response": "rotate/response.json"
@@ -30,7 +37,8 @@
   "delete": {
     "request": "delete/request.json",
     "response": "delete/response.json",
-    "successNote": "DELETE success is HTTP 204 with an empty body. The client also treats any other 2xx as success."
+    "successNote": "DELETE success is HTTP 204 with an empty body. The client also treats any other 2xx as success. delete/ended.json is a captured 410 for a link that had already ended.",
+    "ended": "delete/ended.json"
   },
   "errors": [
     "errors/invalid_zip.json",

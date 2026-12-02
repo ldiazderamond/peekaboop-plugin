@@ -1,9 +1,20 @@
 {
   "status": 200,
+  "headers": {
+    "cache-control": "no-store, no-transform",
+    "content-encoding": "gzip",
+    "content-security-policy": "form-action 'self'",
+    "content-type": "application/json; charset=utf-8",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex"
+  },
   "body": {
-    "url": "https://my-demo-7f3k.peekaboop.page",
-    "slug": "my-demo-7f3k",
-    "expiresAt": "2026-12-02T12:00:00.000Z",
+    "url": "https://plain-demo-mp22.peekaboop.page",
+    "slug": "plain-demo-mp22",
+    "expiresAt": "2026-12-05T11:55:07.392Z",
+    "endsAt": "2026-12-16T11:55:07.392Z",
+    "kept": false,
     "version": 2
-  }
+  },
+  "notes": "Captured from wrangler dev at 243ac9303f2fa2c181f2da1ca83d2ba19267ba5b. peekaboop contract/captured at 788bc7f has no republish response."
 }
