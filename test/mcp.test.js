@@ -117,3 +117,19 @@ test("peekaboop publish prints a server notice on stdout", async () => {
     await server.close();
   }
 });
+
+test("server instructions state the 90-day keep limit and when a link goes quiet", async () => {
+  const dir = tempDir("peekaboop-instructions-");
+  const client = openClient({
+    cwd: dir,
+    env: { HOME: dir, CLAUDE_PROJECT_DIR: dir },
+  });
+  try {
+    const init = await client.initialize();
+    assert.match(init.instructions, /A link goes quiet only after 72 hours without a keep/);
+    assert.match(init.instructions, /Each keep gives 14 more days, up to 90 days from the first publish/);
+    assert.doesNotMatch(init.instructions, /for 14 days/);
+  } finally {
+    await client.close();
+  }
+});
