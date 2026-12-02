@@ -69,7 +69,7 @@ The process speaks newline-delimited JSON-RPC on stdin/stdout and does not write
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `publish` | optional `path`, optional `slug`, optional `keep` | Discover or take the given file/directory, zip it, upload it, and return the URL, when it goes quiet, when it ends for good, and whether the site was created or replaced. After 72 hours without keep, the link goes quiet. Keeping it brings the same link back. `keep` gives 14 more days, up to 90 days from the first publish. |
+| `publish` | optional `path`, optional `slug`, optional `keep` | Discover or take the given file/directory, zip it, upload it, and return the URL, the time the link is open until, when it ends for good, and whether the site was created or replaced. A link goes quiet only after 72 hours without a keep. Keeping it brings the same link back. `keep` gives 14 more days, up to 90 days from the first publish. |
 | `keep_site` | optional `path`, optional `slug` | Hold an existing link open without uploading again. Each keep gives 14 more days, up to 90 days from the first publish. After 72 hours without keep, the link goes quiet. Keeping it brings the same link back. |
 | `rotate_token` | optional `path`, optional `slug` | Ask the Worker for a new bearer token and store it outside the project. |
 | `delete_site` | optional `path`, optional `slug` | Delete the remote site and the local slug record. |

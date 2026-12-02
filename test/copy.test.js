@@ -7,6 +7,18 @@ import { contract, repoPath } from "./helpers.js";
 const readme = fs.readFileSync(repoPath("README.md"), "utf8");
 const skill = fs.readFileSync(repoPath("skills", "share-preview", "SKILL.md"), "utf8");
 
+test("the open-until time is not called quiet", () => {
+  const publishRow = readme.split("\n").find((line) => line.startsWith("| `publish`"));
+  const skillLine = skill.split("\n").find((line) => line.startsWith("Tell the user the URL"));
+  for (const line of [publishRow, skillLine]) {
+    assert.match(line, /the time the link is open until/);
+    assert.match(line, /A link goes quiet only after 72 hours without a keep/);
+    assert.doesNotMatch(line, /goes quiet,/);
+    assert.doesNotMatch(line, /when the link goes quiet/);
+    assert.doesNotMatch(line, /when it goes quiet/);
+  }
+});
+
 test("72 hours without keep is quiet, and keeping brings the same link back", () => {
   for (const doc of [readme, skill]) {
     assert.match(doc, /After 72 hours without keep, the link goes quiet/);

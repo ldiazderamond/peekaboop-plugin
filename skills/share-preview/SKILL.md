@@ -27,7 +27,7 @@ Pass `path` only when the user named a file or directory inside the project. Do 
 
 ## After publish
 
-Tell the user the URL, the Panel line when the tool prints one, when the link goes quiet, and whether the outcome was `created` or `replaced`. The panel opens the same preview in a device frame on a wider screen. A phone opens the plain URL. If the tool output includes a notice, show that notice too.
+Tell the user the URL, the Panel line when the tool prints one, the time the link is open until, and whether the outcome was `created` or `replaced`. A link goes quiet only after 72 hours without a keep. The panel opens the same preview in a device frame on a wider screen. A phone opens the plain URL. If the tool output includes a notice, show that notice too.
 
 - `created` is a new site. After 72 hours without keep, the link goes quiet. Keeping it brings the same link back. Tell the user the open-until time and the ends-for-good time. They can say "keep it up" and you call `keep_site`. Each keep gives 14 more days, up to 90 days from the first publish. The link then ends for good.
 - `replaced` is a new version of the existing site. The URL does not change. A link that was already kept up stays kept up.
