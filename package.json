@@ -1,6 +1,6 @@
 {
   "name": "peekaboop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Local stdio MCP server that publishes a static prototype to a Peekaboop URL.",
   "type": "module",
