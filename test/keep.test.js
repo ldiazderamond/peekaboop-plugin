@@ -399,6 +399,29 @@ test("the keep and ended-link tool results use the service text", async () => {
   assert.equal(fs.existsSync(path.join(dir, "peekaboop.json")), false);
 });
 
+test("an already-ended delete does not also say the slug was deleted", async () => {
+  const ended = contract("delete/ended.json");
+  const dir = tempDir("peekaboop-ended-wording-");
+  const home = tempDir("peekaboop-ended-wording-home-");
+  seed(dir, home);
+  const server = await listen(async () => ended);
+  const client = openClient({
+    cwd: dir,
+    env: { HOME: home, PEEKABOOP_API: server.url, CLAUDE_PROJECT_DIR: dir },
+  });
+  try {
+    await client.initialize();
+    const removed = await client.request("tools/call", { name: "delete_site", arguments: {} });
+    assert.equal(removed.isError, false);
+    const text = removed.content[0].text;
+    assert.match(text, new RegExp(escapeRegExp(ALREADY_ENDED)));
+    assert.doesNotMatch(text, /Deleted /);
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});
+
 test("the not-kept publish is a failed tool result and does not say to delete", async () => {
   const dir = tempDir("peekaboop-not-kept-mcp-");
   const home = tempDir("peekaboop-not-kept-mcp-home-");
